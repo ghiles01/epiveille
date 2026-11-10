@@ -48,9 +48,27 @@ services:
     networks:
       - internal
 
+  mlflow:
+    build: ./infra/mlflow
+    container_name: epiveille-mlflow
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - mlflow-data:/mlflow
+    ports:
+      - "127.0.0.1:${MLFLOW_PORT:-5000}:5000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - internal
+
 volumes:
   pgdata:
   prefect-data:
+  mlflow-data:
 
 networks:
   internal:

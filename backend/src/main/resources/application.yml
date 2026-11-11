@@ -34,3 +34,9 @@ security:
   jwt:
     secret: ${JWT_SECRET}
     ttl: PT8H
+
+app:
+  seed:
+    dev-users: ${SEED_DEV_USERS:false}
+    dev-password: ${DEV_USERS_PASSWORD:}
+

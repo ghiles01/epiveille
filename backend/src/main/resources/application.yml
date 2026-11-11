@@ -2,6 +2,25 @@ spring:
   application:
     name: epiveille-backend
 
+  datasource:
+    url: jdbc:postgresql://db:5432/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: app
+
+  flyway:
+    schemas: app
+    default-schema: app
+    create-schemas: false
+    locations: classpath:db/migration
+
 server:
   port: 8080
 

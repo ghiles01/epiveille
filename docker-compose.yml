@@ -108,11 +108,35 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+    networks:
+      - internal
+      - sandbox-net
 
   worker:
     <<: *ml-base
     container_name: epiveille-worker
     command: watchfiles --filter python "python -m epiveille_ml.flows.serve" /app/src
+
+  sandbox:
+    build: ./sandbox
+    container_name: epiveille-sandbox
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 128
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - sandbox-net
 
 volumes:
   pgdata:
@@ -121,3 +145,5 @@ volumes:
 
 networks:
   internal:
+  sandbox-net:
+    internal: true

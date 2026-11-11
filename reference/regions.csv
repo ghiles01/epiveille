@@ -1,0 +1,14 @@
+code,name,neighbors
+11,Île-de-France,24;27;28;32;44
+24,Centre-Val de Loire,11;27;28;52;75;84
+27,Bourgogne-Franche-Comté,11;24;44;84
+28,Normandie,11;24;32;52;53
+32,Hauts-de-France,11;28;44
+44,Grand Est,11;27;32
+52,Pays de la Loire,24;28;53;75
+53,Bretagne,28;52
+75,Nouvelle-Aquitaine,24;52;76;84
+76,Occitanie,75;84;93
+84,Auvergne-Rhône-Alpes,24;27;75;76;93
+93,Provence-Alpes-Côte d'Azur,76;84
+94,Corse,

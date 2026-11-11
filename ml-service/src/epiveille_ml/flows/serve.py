@@ -1,14 +1,34 @@
-"""Point d'entrée du worker : déclare les flows auprès de Prefect, puis attend les exécutions."""
+"""Point d'entrée du worker : déclare les flows auprès de Prefect, puis attend les exécutions.
+
+Pour ajouter un flow : l'importer ici et l'ajouter à la liste de serve().
+Pour le programmer : to_deployment(name=..., cron="0 6 * * 4") (chaque jeudi à 6 h).
+"""
 
 from prefect import serve
 
+from epiveille_ml.flows.analysis_job import analysis_job
+from epiveille_ml.flows.backfill import backfill
+from epiveille_ml.flows.deployed_models import deployed_models
 from epiveille_ml.flows.hello import hello
+from epiveille_ml.flows.monthly_rules import monthly_rules
+from epiveille_ml.flows.replay import replay
+from epiveille_ml.flows.retrain import retrain
+from epiveille_ml.flows.season_end import season_end
+from epiveille_ml.flows.weekly import weekly_cycle
 
 
 def main() -> None:
-    """Chaque nouveau flow est ajouté à cette liste."""
+    # Pas de calendrier (cron) tant que les flows ne sont pas codés.
     serve(
         hello.to_deployment(name="hello"),
+        backfill.to_deployment(name="backfill"),
+        weekly_cycle.to_deployment(name="weekly-cycle"),
+        retrain.to_deployment(name="retrain"),
+        monthly_rules.to_deployment(name="monthly-rules"),
+        season_end.to_deployment(name="season-end"),
+        analysis_job.to_deployment(name="analysis-job"),
+        deployed_models.to_deployment(name="deployed-models"),
+        replay.to_deployment(name="replay"),
     )
 
 

@@ -12,9 +12,11 @@ x-ml-base: &ml-base
     PREFECT_API_URL: ${PREFECT_API_URL}
     BACKEND_URL: ${BACKEND_URL}
     SANDBOX_URL: ${SANDBOX_URL}
+    INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN}
     WATCHFILES_FORCE_POLLING: "true"
   volumes:
-     - ./ml-service:/app
+    - ./ml-service:/app
+    - ./config:/config:ro
   depends_on:
     db:
       condition: service_healthy
@@ -163,6 +165,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       ML_SERVICE_URL: ${ML_SERVICE_URL}
       JWT_SECRET: ${JWT_SECRET}
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN}
       SEED_DEV_USERS: ${SEED_DEV_USERS}
       DEV_USERS_PASSWORD: ${DEV_USERS_PASSWORD}
     ports:

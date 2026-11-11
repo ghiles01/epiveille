@@ -1,0 +1,32 @@
+# Seuils de la plateforme : valeurs de départ du cahier des charges, à ajuster.
+# Lu par ml-service (lifecycle/policy.py). Monté en lecture seule sur /config.
+
+forecast:
+  horizons_weeks: [1, 2]
+  quantiles: [0.1, 0.5, 0.9]
+  retrain:
+    # Réentraîner si l'erreur des dernières semaines dépasse l'erreur de référence de 30 %.
+    error_increase: 0.30
+    window_weeks: 3
+    scheduled: monthly
+  promotion:
+    # Le challenger doit faire strictement mieux que le champion.
+    min_improvement: 0.0
+
+clustering:
+  # Indice de Rand ajusté minimum entre deux recalculs.
+  min_stability_ari: 0.7
+
+rules:
+  min_support: 0.05
+  min_confidence: 0.6
+  min_lift: 1.2
+  # Seuil de lift pour mettre une règle en avant.
+  highlight_min_lift: 1.5
+
+anomalies:
+  contamination: 0.05
+
+alerts:
+  # Taux pour 100 000 passages, à définir avec l'expert.
+  forecast_threshold: null

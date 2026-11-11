@@ -22,6 +22,12 @@ class Settings(BaseSettings):
     prefect_api_url: str = "http://prefect:4200/api"
     backend_url: str = "http://backend:8080"
     sandbox_url: str = "http://sandbox:8001"
+    internal_api_token: str = ""
+
+    # Dossier des fichiers produits (jeux de données, modèles, rapports).
+    storage_dir: str = "/data/storage"
+    # Seuils partagés (alertes, dérive, recalcul) : voir config/settings.yaml.
+    settings_file: str = "/config/settings.yaml"
 
     @property
     def database_url(self) -> URL:

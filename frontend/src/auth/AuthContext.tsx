@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { api, getToken, setToken } from '../api/client'
+import { UNAUTHORIZED_EVENT, api, getToken, setToken } from '../api/client'
 
 export type Role = 'USER' | 'EXPERT' | 'ADMIN'
 
@@ -38,6 +38,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then(setUser)
       .catch(() => setToken(null))
       .finally(() => setLoading(false))
+  }, [])
+
+  // Jeton expiré pendant l'utilisation : retour au formulaire de connexion.
+  useEffect(() => {
+    const onUnauthorized = () => setUser(null)
+    window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized)
+    return () => window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized)
   }, [])
 
   const login = useCallback(async (email: string, password: string) => {

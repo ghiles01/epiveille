@@ -23,6 +23,9 @@ spring:
 
 server:
   port: 8080
+  error:
+    # Affiche le message des erreurs (utile pour les 501 du squelette). À retirer en production.
+    include-message: always
 
 management:
   endpoints:
@@ -34,9 +37,12 @@ security:
   jwt:
     secret: ${JWT_SECRET}
     ttl: PT8H
+  internal-token: ${INTERNAL_API_TOKEN:}
+
+ml-service:
+  url: ${ML_SERVICE_URL:http://ml-service:8000}
 
 app:
   seed:
     dev-users: ${SEED_DEV_USERS:false}
     dev-password: ${DEV_USERS_PASSWORD:}
-

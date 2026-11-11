@@ -1,0 +1,14 @@
+"""Modèles SQLAlchemy du schéma ml : un fichier par domaine.
+
+À créer :
+- snapshots.py    : instantanés des données collectées (date, source, fichier)   [lot 1]
+- observations.py : valeurs hebdomadaires par région, indicateur, classe d'âge   [lot 1]
+- runs.py         : chaque entraînement ou analyse (type, paramètres, statut)   [lot 3]
+- results.py      : prévisions, groupes, règles, anomalies, liés à un run       [lot 3-4]
+- metrics.py      : historique de l'erreur, de la dérive et de la stabilité     [lot 3]
+
+Chaque modèle hérite de epiveille_ml.db.base.Base (schéma ml automatique).
+Ensuite : l'importer ici, puis créer la migration :
+    docker compose exec ml-service alembic revision --autogenerate -m "description"
+Guide : docs/guides/10_modifier_la_base.md
+"""

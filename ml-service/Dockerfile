@@ -11,9 +11,11 @@ WORKDIR /app
 COPY requirements.txt ./
 RUN pip install -r requirements.txt
 
-# 2. Puis le code.
+# 2. Puis le code et les migrations.
 COPY pyproject.toml ./
 COPY src ./src
+COPY alembic.ini ./
+COPY migrations ./migrations
 RUN pip install --no-deps -e .
 
 RUN useradd --create-home appuser

@@ -14,7 +14,7 @@ x-ml-base: &ml-base
     SANDBOX_URL: ${SANDBOX_URL}
     WATCHFILES_FORCE_POLLING: "true"
   volumes:
-    - ./ml-service/src:/app/src
+     - ./ml-service:/app
   depends_on:
     db:
       condition: service_healthy
@@ -110,7 +110,9 @@ services:
   ml-service:
     <<: *ml-base
     container_name: epiveille-ml-service
-    command: uvicorn epiveille_ml.api.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir /app/src
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn epiveille_ml.api.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir /app/src"
     ports:
       - "127.0.0.1:${ML_SERVICE_PORT:-8000}:8000"
     healthcheck:
@@ -126,6 +128,9 @@ services:
     <<: *ml-base
     container_name: epiveille-worker
     command: watchfiles --filter python "python -m epiveille_ml.flows.serve" /app/src
+    depends_on:
+      ml-service:
+        condition: service_healthy
 
   sandbox:
     build: ./sandbox

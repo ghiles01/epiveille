@@ -8,9 +8,11 @@ from epiveille_ml.api.schemas.common import ApiModel
 from epiveille_ml.data.demo import DemoDataset
 from epiveille_ml.ml.supervised.train import TrainingOutcome
 
+SupervisedTask = Literal["classification", "regression"]
+
 
 class TrainingRequest(ApiModel):
-    family: Literal["classification", "regression"]
+    family: SupervisedTask
     algorithm: str = Field(min_length=1, examples=["random_forest"])
     dataset: str = Field(min_length=1, examples=["demo:breast_cancer"])
     target: str = Field(min_length=1, examples=["diagnostic"])
@@ -32,7 +34,7 @@ class TrainingResult(ApiModel):
     experiment: str
     # Message affiché quand le run n'a pas pu être enregistré dans MLflow.
     tracking_warning: str | None
-    family: str
+    family: SupervisedTask
     algorithm: str
     dataset: str
     target: str
@@ -73,7 +75,7 @@ class TrainingResult(ApiModel):
 class DemoDatasetOut(ApiModel):
     ref: str
     label: str
-    task: str
+    task: SupervisedTask
     target: str
     description: str
     source: str

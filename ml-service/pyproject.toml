@@ -18,3 +18,20 @@ where = ["src"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+src = ["src", "tests"]
+# Migrations écrites par Alembic : on ne les retouche pas.
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+# E, W : présentation ; F : erreurs probables ; I : ordre des imports ;
+# B : pièges courants ; UP : écriture moderne de Python.
+select = ["E", "W", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["epiveille_ml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# -ra : résumé des tests sautés ou en échec à la fin.
+addopts = "-ra"
+markers = ["slow: test plus long (quelques secondes), par exemple un vrai enregistrement MLflow"]

@@ -6,8 +6,9 @@ WORKDIR /app
 COPY pom.xml ./
 RUN mvn -B -q dependency:go-offline
 
+# Les tests ne sont ni compilés ni lancés ici : ils tournent à part (voir README, « Tests »).
 COPY src ./src
-RUN mvn -B -q package -DskipTests
+RUN mvn -B -q package -Dmaven.test.skip=true
 
 # Étape 2 : une image légère qui contient seulement Java et le programme compilé
 FROM eclipse-temurin:21-jre

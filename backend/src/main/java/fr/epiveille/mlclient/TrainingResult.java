@@ -1,5 +1,6 @@
 package fr.epiveille.mlclient;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.List;
 import java.util.Map;
 
@@ -14,6 +15,7 @@ import java.util.Map;
  * @param confusionMatrix [classe réelle][classe prédite], vide en régression
  * @param featureImportances colonnes les plus utiles au modèle (vide si le modèle n'en donne pas)
  */
+@JsonIgnoreProperties(ignoreUnknown = true)
 public record TrainingResult(
     String runId,
     String experiment,
@@ -30,6 +32,7 @@ public record TrainingResult(
     List<FeatureImportance> featureImportances,
     double durationSeconds) {
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record FeatureImportance(String feature, double importance) {
     }
 }

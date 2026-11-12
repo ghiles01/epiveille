@@ -1,76 +1,35 @@
 /**
  * Types des réponses de l'API.
  *
- * À l'étape 8, ce fichier sera remplacé par des types générés automatiquement depuis
- * contracts/backend.openapi.json. En attendant, ils sont écrits à la main.
+ * Les types des données calculées par ml-service sont générés depuis le contrat
+ * contracts/ml-service.openapi.json (fichier generated/ml-service.ts, à ne pas modifier).
+ * Le backend relaie ces données sans les changer : son test MlServiceContractTest le vérifie.
+ *
+ * Après un changement du contrat, régénérer : docker compose exec frontend npm run gen:api
  */
 
-export interface AlgorithmParam {
-  name: string
-  type: 'int' | 'float' | 'str' | 'bool' | 'choice'
-  defaultValue: unknown
-  label: string
-  min: number | null
-  max: number | null
-  choices: string[]
-  help: string
-}
+import type { components } from './generated/ml-service'
 
-export interface Algorithm {
-  family: string
-  key: string
-  label: string
-  description: string
-  params: AlgorithmParam[]
-  implemented: boolean
-}
+type MlSchemas = components['schemas']
 
-export type SupervisedTask = 'classification' | 'regression'
+/** Un algorithme du registre (GET /api/algorithms). */
+export type Algorithm = MlSchemas['AlgorithmOut']
+
+/** Un réglage d'algorithme, affiché comme un champ de formulaire. */
+export type AlgorithmParam = MlSchemas['ParamOut']
 
 /** Jeu de démonstration (GET /api/training/datasets). */
-export interface DemoDataset {
-  ref: string
-  label: string
-  task: SupervisedTask
-  target: string
-  description: string
-  source: string
-  rows: number
-  columns: number
-}
+export type DemoDataset = MlSchemas['DemoDatasetOut']
 
-/** Demande d'entraînement (POST /api/training). */
-export interface TrainingRequest {
-  family: SupervisedTask
-  algorithm: string
-  dataset: string
-  target: string
-  params: Record<string, ParamValue>
-  testSize: number
-}
-
-export type ParamValue = number | string | boolean | null
-
-export interface FeatureImportance {
-  feature: string
-  importance: number
-}
+/** Demande d'entraînement (POST /api/training). requestedBy est rempli par le backend. */
+export type TrainingRequest = Omit<MlSchemas['TrainingRequest'], 'requestedBy'>
 
 /** Résultat d'un entraînement, mesuré sur la partie test. */
-export interface TrainingResult {
-  runId: string | null
-  experiment: string
-  trackingWarning: string | null
-  family: SupervisedTask
-  algorithm: string
-  dataset: string
-  target: string
-  trainRows: number
-  testRows: number
-  metrics: Record<string, number>
-  labels: string[]
-  /** confusionMatrix[réelle][prédite], dans l'ordre de labels. */
-  confusionMatrix: number[][]
-  featureImportances: FeatureImportance[]
-  durationSeconds: number
-}
+export type TrainingResult = MlSchemas['TrainingResult']
+
+export type FeatureImportance = MlSchemas['FeatureImportanceOut']
+
+export type SupervisedTask = TrainingRequest['family']
+
+/** Valeur d'un réglage envoyée au serveur (null : valeur par défaut). */
+export type ParamValue = number | string | boolean | null

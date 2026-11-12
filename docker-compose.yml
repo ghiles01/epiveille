@@ -19,6 +19,8 @@ x-ml-base: &ml-base
   volumes:
     - ./ml-service:/app
     - ./config:/config:ro
+    # Contrat de l'API, écrit par : python -m epiveille_ml.api.openapi_export
+    - ./contracts:/contracts
   depends_on:
     db:
       condition: service_healthy
@@ -199,6 +201,8 @@ services:
     volumes:
       - ./frontend:/app
       - /app/node_modules
+      # Lu par npm run gen:api pour générer les types de l'API
+      - ./contracts:/contracts:ro
     ports:
       - "127.0.0.1:${FRONTEND_PORT:-3000}:5173"
     healthcheck:
@@ -212,10 +216,34 @@ services:
     networks:
       - public
 
+  # Tests du backend, lancés à la demande : docker compose run --rm backend-tests
+  # (profil « tests » : ce service ne démarre pas avec docker compose up)
+  backend-tests:
+    image: maven:3.9-eclipse-temurin-21
+    profiles: ["tests"]
+    working_dir: /app
+    command: mvn -B test
+    environment:
+      DB_HOST: db
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - ./backend:/app
+      - ./contracts:/contracts:ro
+      # Bibliothèques Maven gardées entre deux lancements
+      - maven-cache:/root/.m2
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - internal
+
 volumes:
   pgdata:
   prefect-data:
   mlflow-data:
+  maven-cache:
 
 networks:
   public:

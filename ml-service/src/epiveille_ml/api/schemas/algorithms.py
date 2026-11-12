@@ -3,12 +3,12 @@
 from typing import Any
 
 from epiveille_ml.api.schemas.common import ApiModel
-from epiveille_ml.core.registry import AlgorithmInfo
+from epiveille_ml.core.registry import AlgorithmInfo, Family, ParamType
 
 
 class ParamOut(ApiModel):
     name: str
-    type: str
+    type: ParamType
     default_value: Any
     label: str
     min: float | None
@@ -18,7 +18,7 @@ class ParamOut(ApiModel):
 
 
 class AlgorithmOut(ApiModel):
-    family: str
+    family: Family
     key: str
     label: str
     description: str

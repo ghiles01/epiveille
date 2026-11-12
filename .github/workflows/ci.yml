@@ -1,0 +1,136 @@
+# Vérifications lancées par GitHub à chaque push sur main et à chaque pull request.
+# Résultat : onglet « Actions » du dépôt. Une croix rouge = un test ou une vérification a échoué.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Le jeton GitHub de ces vérifications ne peut que lire le dépôt.
+permissions:
+  contents: read
+
+# Un nouveau push annule la vérification encore en cours sur la même branche.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MLFLOW_DISABLE_TELEMETRY: "true"
+
+jobs:
+  ml-service:
+    name: ml-service (ruff, pytest, contrat)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ml-service
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ml-service/requirements*.txt
+
+      - name: Installer les dépendances
+        run: |
+          pip install -r requirements.txt -r requirements-dev.txt
+          pip install --no-deps -e .
+
+      - name: Vérifier le code (ruff)
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Tests (pytest, dont le contrat de l'API)
+        run: pytest
+
+  backend:
+    name: backend (tests Spring)
+    runs-on: ubuntu-latest
+    # Une base PostgreSQL vide, comme le conteneur db, pour le test qui démarre l'application.
+    services:
+      db:
+        image: postgres:17
+        env:
+          POSTGRES_USER: epiveille
+          POSTGRES_PASSWORD: mot-de-passe-de-ci
+          POSTGRES_DB: epiveille
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U epiveille -d epiveille"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DB_HOST: localhost
+      POSTGRES_USER: epiveille
+      POSTGRES_PASSWORD: mot-de-passe-de-ci
+      POSTGRES_DB: epiveille
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Préparer la base (même script que le conteneur db)
+        env:
+          PGHOST: localhost
+          PGPASSWORD: mot-de-passe-de-ci
+          DB_READONLY_USER: epiveille_readonly
+          DB_READONLY_PASSWORD: lecture-seule-de-ci
+        run: bash infra/db/init.sh
+
+      - name: Tests
+        working-directory: backend
+        run: mvn -B verify
+
+  frontend:
+    name: frontend (lint, build, types générés)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Vérifier le code (oxlint)
+        run: npm run lint
+
+      - name: Construire (TypeScript + Vite)
+        run: npm run build
+
+      - name: Types de l'API à jour avec le contrat
+        run: |
+          npm run gen:api
+          git diff --exit-code -- src/api/generated || {
+            echo "::error::Types périmés : lancez « docker compose exec frontend npm run gen:api » et ajoutez le fichier au commit."
+            exit 1
+          }
+
+  docker-compose:
+    name: docker-compose.yml valide
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Lire la configuration avec les valeurs d'exemple
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+          docker compose --profile tests config --quiet

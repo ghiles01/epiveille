@@ -180,5 +180,6 @@ def _feature_importances(model: Any, columns: list[str]) -> list[tuple[str, floa
     importances = getattr(model, "feature_importances_", None)
     if importances is None:
         return []
-    pairs = sorted(zip(columns, map(float, importances)), key=lambda p: p[1], reverse=True)
+    pairs = list(zip(columns, map(float, importances), strict=True))
+    pairs.sort(key=lambda pair: pair[1], reverse=True)
     return pairs[:TOP_FEATURES]

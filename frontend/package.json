@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "gen:api": "npx --yes openapi-typescript@7.13.0 ../contracts/ml-service.openapi.json -o src/api/generated/ml-service.ts"
   },
   "dependencies": {
     "react": "^19.3.1",

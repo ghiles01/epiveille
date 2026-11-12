@@ -7,9 +7,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 # 1. Les dépendances d'abord : cette étape est gardée en cache
-#    tant que requirements.txt ne change pas.
-COPY requirements.txt ./
-RUN pip install -r requirements.txt
+#    tant que les fichiers requirements ne changent pas.
+#    requirements-dev.txt : pytest et ruff, pour lancer les tests dans le conteneur.
+COPY requirements.txt requirements-dev.txt ./
+RUN pip install -r requirements.txt -r requirements-dev.txt
 
 # 2. Puis le code et les migrations.
 COPY pyproject.toml ./

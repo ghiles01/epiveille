@@ -1,8 +1,10 @@
 package fr.epiveille.mlclient;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
@@ -28,8 +30,14 @@ public class MlServiceClient {
 
     private final RestClient restClient;
 
+    @Autowired
     public MlServiceClient(@Value("${ml-service.url}") String baseUrl) {
-        this.restClient = RestClient.builder().baseUrl(baseUrl).build();
+        this(RestClient.builder(), baseUrl);
+    }
+
+    /** Pour les tests : le builder peut être relié à un faux ml-service (MockRestServiceServer). */
+    MlServiceClient(RestClient.Builder builder, String baseUrl) {
+        this.restClient = builder.baseUrl(baseUrl).build();
     }
 
     /** Les algorithmes du registre, éventuellement filtrés par famille. */
@@ -95,6 +103,7 @@ public class MlServiceClient {
         return "erreur " + e.getStatusCode().value();
     }
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
     record MlError(String detail) {
     }
 }

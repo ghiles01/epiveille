@@ -1,8 +1,10 @@
 package fr.epiveille.mlclient;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.List;
 
 /** Un algorithme du registre de ml-service (route GET /algorithms). */
+@JsonIgnoreProperties(ignoreUnknown = true)
 public record AlgorithmInfo(
     String family,
     String key,
@@ -12,6 +14,7 @@ public record AlgorithmInfo(
     boolean implemented) {
 
     /** Un réglage, affiché comme un champ de formulaire dans l'interface. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record Param(
         String name,
         String type,

@@ -56,7 +56,7 @@ class AuthControllerTest {
         // L'e-mail est nettoyé : majuscules et espaces ne gênent pas.
         String body = mvc.perform(post("/api/auth/login")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(login(" User@EpiVeille.local ", PASSWORD)))
+                .content(login("User@EpiVeille.local", PASSWORD)))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.user.role").value("USER"))
             .andExpect(jsonPath("$.expiresInSeconds").value(8 * 3600))

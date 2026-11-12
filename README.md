@@ -21,17 +21,19 @@ Projet Machine Learning & MLOps — M2 Data Science, Université Claude Bernard 
    cd epiveille
    ```
 
-2. Créer le fichier de configuration :
+2. Créer le fichier de configuration, puis y mettre vos mots de passe
+   (détails : `docs/guides/01_premiere_installation.md`) :
 
    ```
    copy .env.example .env      (Windows)
    cp .env.example .env        (macOS, Linux)
    ```
 
-3. Lancer la plateforme :
+3. Lancer la plateforme (10 à 20 minutes la première fois), puis vérifier l'état des services :
 
    ```
-   docker compose up --build
+   docker compose up -d --build
+   docker compose ps
    ```
 
 ## Adresses
@@ -44,6 +46,10 @@ Projet Machine Learning & MLOps — M2 Data Science, Université Claude Bernard 
 | MLflow | http://localhost:5000 |
 | Prefect | http://localhost:4200 |
 | E-mails de test (mailpit) | http://localhost:8025 |
+
+Si un port est déjà utilisé par un autre programme (`port is already allocated`), changez-le
+dans `.env`, par exemple `FRONTEND_PORT=13000` ou `BACKEND_PORT=18080` : l'adresse de
+l'interface devient alors http://localhost:13000. Voir le guide 01, étape 4.
 
 ## Tests
 
@@ -67,5 +73,7 @@ Après une modification de l'API de ml-service, régénérer les contrats : voir
 ## Documentation
 
 - Règles de l'équipe : `CONTRIBUTING.md`
-- Guides pratiques : `docs/guides/`
+- Guides pratiques, à commencer par l'installation : `docs/guides/README.md`
 - Architecture : `docs/architecture.md`
+- Les données : `docs/data_dictionary.md`
+- Contrats des API : `contracts/README.md`

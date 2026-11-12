@@ -1,0 +1,187 @@
+# Dictionnaire des données
+
+Ce document décrit les données de la plateforme : ce que contiennent les sources, le format
+commun après collecte, les quatre jeux construits et les tables de la base.
+
+Les parties marquées **proposition** sont des choix de départ : le lot 1 les valide en codant la
+collecte, puis met ce document à jour. Une colonne ajoutée ou renommée dans le code doit l'être
+ici aussi, dans la même pull request.
+
+## 1. Les sources
+
+### Réseau Sentinelles (médecine générale)
+
+Incidence hebdomadaire des syndromes grippaux vus en médecine générale. Site :
+https://www.sentiweb.fr (rubrique Données). Description officielle des fichiers :
+https://ns.sentiweb.fr/incidence/csv-schema-v1.json
+
+- Fichier régional : `incidence-RDD-<indicateur>.csv`. `RDD` désigne les régions issues de la
+  réforme de 2016 (`REG` : anciennes régions, `PAY` : France métropolitaine).
+- Indicateur 3 : syndrome grippal (voir `data/connectors/sentinelles.py`).
+- Encodage du fichier : ISO-8859-1 (et non UTF-8). Regardez les premières lignes du fichier avant
+  d'écrire la lecture.
+
+| Colonne | Type | Contenu |
+|---|---|---|
+| `week` | entier | Année × 100 + numéro de semaine ISO, par exemple `202346` |
+| `indicator` | entier | Numéro de l'indicateur |
+| `inc` | entier | Nombre de cas estimé dans la zone |
+| `inc_low`, `inc_up` | entier | Intervalle de confiance à 95 % de `inc` |
+| `inc100` | entier | Taux d'incidence estimé, pour 100 000 habitants |
+| `inc100_low`, `inc100_up` | entier | Intervalle de confiance à 95 % de `inc100` |
+| `geo_insee` | texte | Code INSEE de la zone (code de région) |
+| `geo_name` | texte | Nom de la zone, pour l'affichage seulement : ne pas s'en servir comme identifiant |
+
+On utilise `inc100` : un taux est comparable d'une région à l'autre, un nombre de cas ne l'est pas.
+
+### Odissé (Santé publique France : urgences et SOS Médecins)
+
+Jeu régional `grippe-passages-urgences-et-actes-sos-medecin_reg`, page :
+https://odisse.santepubliquefrance.fr/explore/dataset/grippe-passages-urgences-et-actes-sos-medecin_reg
+
+Trois indicateurs hebdomadaires, tous âges et pour quatre classes d'âge (0-4, 5-14, 15-64,
+65 ans et plus) :
+
+| Indicateur | Définition |
+|---|---|
+| Passages aux urgences | Passages pour grippe ou syndrome grippal, pour 100 000 passages avec un diagnostic codé |
+| Hospitalisations après passage | Hospitalisations après passage pour grippe, pour 100 000 hospitalisations après passage avec un diagnostic renseigné |
+| Actes SOS Médecins | Actes pour grippe, pour 100 000 actes SOS Médecins avec un diagnostic renseigné |
+
+À savoir :
+
+- **On prend le jeu régional.** Santé publique France précise que les taux départementaux ne
+  s'additionnent pas et ne se moyennent pas.
+- La zone est celle de l'établissement d'urgence ou de l'association SOS Médecins, pas celle du
+  domicile des patients.
+- Les semaines les plus récentes peuvent encore être corrigées. C'est pourquoi chaque collecte est
+  conservée telle quelle (instantané, voir plus bas).
+- Les noms exacts des colonnes se lisent dans l'onglet **API** de la page du jeu : le lot 1 les
+  recopie ici en codant `data/connectors/odisse.py`.
+
+### Données de référence
+
+| Fichier | Contenu |
+|---|---|
+| `reference/regions.csv` | Les 13 régions métropolitaines : `code` (INSEE 2016), `name`, `neighbors` (codes des régions voisines, séparés par `;`) |
+| `reference/school_holidays.csv` | À créer (lot 1) : vacances scolaires par zone et par semaine |
+
+### Jeux de démonstration
+
+Fournis avec scikit-learn, sans téléchargement (`data/demo.py`). Référence à utiliser dans l'API :
+`demo:<clé>`.
+
+| Référence | Tâche | Lignes | Cible | Contenu |
+|---|---|---|---|---|
+| `demo:breast_cancer` | classification | 569 | `diagnostic` (`maligne`, `bénigne`) | 30 mesures de noyaux cellulaires, en anglais (`mean radius`…) |
+| `demo:diabetes` | régression | 442 | `progression` | 10 mesures déjà centrées : `age`, `sex`, `bmi`, `bp`, `s1` à `s6` |
+
+## 2. Le format commun après collecte
+
+Chaque source est convertie au même format par son connecteur (`fetch` de
+`data/connectors/base.py`). Une ligne = une valeur.
+
+| Colonne | Type | Exemple | Contenu |
+|---|---|---|---|
+| `region_code` | texte | `84` | Code INSEE 2016 de la région (`reference/regions.csv`) |
+| `week` | texte | `2026-S46` | Année ISO, `-S`, numéro de semaine sur deux chiffres |
+| `indicator` | texte | `urgences_taux` | Voir la liste ci-dessous |
+| `age_group` | texte | `65+` | `tous`, `0-4`, `5-14`, `15-64`, `65+` |
+| `value` | décimal | `312.5` | Taux pour 100 000 |
+
+**Proposition** de codes d'indicateur :
+
+| `indicator` | Source | Classes d'âge |
+|---|---|---|
+| `sentinelles_inc100` | Sentinelles, `inc100` de l'indicateur 3 | `tous` seulement |
+| `urgences_taux` | Odissé, passages aux urgences | toutes |
+| `hospit_taux` | Odissé, hospitalisations après passage | toutes |
+| `sos_taux` | Odissé, actes SOS Médecins | toutes |
+
+Conversion de la semaine Sentinelles : `202346` → `2023-S46`.
+
+Une **saison** va de la semaine 40 à la semaine 15 de l'année suivante. Elle est nommée par ses
+deux années, par exemple `2025-2026`. L'hiver 2020-2021, quasiment sans grippe à cause des mesures
+contre la COVID-19, est marqué comme atypique.
+
+## 3. Les quatre jeux construits sur l'épidémie
+
+Construits à partir des observations par `data/epidemic/` (lot 1). Ils n'utilisent que les données
+connues à la date de calcul (`as_of`) : aucune information du futur.
+
+### Table de prévision (`forecast_table.py`)
+
+Une ligne = une région, une semaine, une classe d'âge. **Proposition** de colonnes :
+
+| Colonne | Contenu |
+|---|---|
+| `region_code`, `week`, `age_group` | Identifiants |
+| `urgences_taux_lag1` … `lag4` | Valeur des 1 à 4 semaines précédentes (même chose pour les autres indicateurs) |
+| `week_of_year`, `week_of_season` | Calendrier : semaine de l'année, position dans la saison (1 = semaine 40) |
+| `trend_2w` | Évolution sur deux semaines, en proportion |
+| `school_holiday` | Vrai si la semaine est en vacances scolaires (si le calendrier est ajouté) |
+| `neighbor_epidemic` | Vrai si une région voisine est en phase épidémique |
+| `target_h1`, `target_h2` | À prédire : valeur dans 1 et 2 semaines |
+| `phase` | À prédire : `calm`, `rising`, `peak` ou `falling` (`ml/forecasting/phase.py`) |
+
+### Profils de saisons (`season_profiles.py`)
+
+Une ligne = une région, une saison. Sert au clustering.
+
+| Colonne | Contenu |
+|---|---|
+| `region_code`, `season` | Identifiants |
+| `start_week`, `peak_week` | Semaine de début de l'épidémie, semaine du pic |
+| `peak_value` | Intensité du pic |
+| `duration_weeks` | Durée de la phase épidémique |
+| `rise_speed`, `fall_speed` | Vitesse de montée et de descente |
+| `share_0_4`, `share_65_plus` | Part des 0-4 ans et des 65 ans et plus |
+
+### Courbes de saisons (`season_curves.py`)
+
+Une ligne = une région, une saison. Colonnes `w01` à `w28` : la valeur de chaque semaine, de la
+semaine 40 à la semaine 15 suivante, normalisée (pic = 1). Une année à 53 semaines ajoute
+une colonne `w29`. Sert au clustering de séries et à la recherche de saisons semblables.
+
+### Table des événements (`events.py`)
+
+Une ligne = une région, une semaine. Colonne `events` : la liste des événements observés, par
+exemple `sentinelles_forte_hausse`, `urgences_0_4_eleve`, `fin_decembre`,
+`voisine_en_epidemie`, et les événements de la semaine suivante préfixés `suivante_`.
+Sert aux règles d'association.
+
+## 4. Les tables de la base
+
+### Schéma `app` (backend, Flyway)
+
+**`app.users`**, les comptes (migration `V2__create_users.sql`) :
+
+| Colonne | Type | Contenu |
+|---|---|---|
+| `id` | bigint | Identifiant |
+| `email` | varchar(255), unique | Adresse de connexion, en minuscules |
+| `password_hash` | varchar(255) | Empreinte bcrypt du mot de passe, jamais le mot de passe |
+| `full_name` | varchar(255) | Nom affiché |
+| `role` | varchar(20) | `USER`, `EXPERT` ou `ADMIN` |
+| `enabled` | boolean | Faux : le compte ne peut plus se connecter |
+| `created_at` | timestamptz | Date de création |
+
+À venir (lot 5) : alertes, conversations avec l'assistant, avis, bulletins.
+
+### Schéma `ml` (ml-service, Alembic)
+
+Vide pour l'instant. Tables prévues (`db/models/__init__.py`) :
+
+| Fichier du modèle | Contenu | Lot |
+|---|---|---|
+| `snapshots.py` | Instantanés des données collectées : date, source, fichier | 1 |
+| `observations.py` | Les valeurs au format commun (section 2), liées à leur instantané | 1 |
+| `runs.py` | Chaque entraînement ou analyse : type, réglages, statut, run MLflow | 3 |
+| `results.py` | Prévisions, groupes, règles, anomalies, liés à un run | 3, 4 |
+| `metrics.py` | Historique de l'erreur, de la dérive et de la stabilité | 3 |
+
+## 5. Les fichiers produits
+
+Rangés sous `STORAGE_DIR` (par défaut `/data/storage`), toujours à travers `storage/files.py`.
+Exemple : une version d'un jeu de données est dans `datasets/<id>/v<version>.parquet`.
+Le volume Docker pour ce dossier reste à ajouter (lot 1).

@@ -1,7 +1,9 @@
 """Point d'entrée du worker : déclare les flows auprès de Prefect, puis attend les exécutions.
 
 Pour ajouter un flow : l'importer ici et l'ajouter à la liste de serve().
-Pour le programmer : to_deployment(name=..., cron="0 6 * * 4") (chaque jeudi à 6 h).
+Pour le programmer (chaque jeudi à 6 h, heure de Paris) :
+    to_deployment(name=..., schedule=Cron("0 6 * * 4", timezone="Europe/Paris"))
+Guide : docs/guides/12_ajouter_un_calcul_planifie.md
 """
 
 from prefect import serve

@@ -1,8 +1,26 @@
+# Dépendances de ml-service et du worker (même image).
+# Après une modification : docker compose up -d --build
+
+# API
 fastapi>=0.115
 uvicorn[standard]>=0.30
 pydantic-settings>=2.4
-prefect>=3
+httpx>=0.27
 
+# Orchestration des calculs planifiés
+prefect>=3,<4
+
+# Base de données
 sqlalchemy>=2.0
 psycopg[binary]>=3.2
 alembic>=1.13
+
+# Calcul
+numpy>=2.0
+pandas>=2.2
+scikit-learn>=1.5
+
+# Client MLflow léger (le serveur MLflow tourne dans son propre conteneur)
+mlflow-skinny>=3,<4
+# Format de sauvegarde sûr des modèles scikit-learn dans MLflow
+skops>=0.10

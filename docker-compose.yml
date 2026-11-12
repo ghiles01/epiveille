@@ -14,6 +14,8 @@ x-ml-base: &ml-base
     SANDBOX_URL: ${SANDBOX_URL}
     INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN}
     WATCHFILES_FORCE_POLLING: "true"
+    # Pas d'envoi de statistiques d'usage aux éditeurs de MLflow
+    MLFLOW_DISABLE_TELEMETRY: "true"
   volumes:
     - ./ml-service:/app
     - ./config:/config:ro
@@ -66,6 +68,7 @@ services:
     environment:
       PREFECT_UI_API_URL: http://localhost:${PREFECT_PORT:-4200}/api
       PREFECT_API_DATABASE_CONNECTION_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/prefect
+      PREFECT_SERVER_ANALYTICS_ENABLED: "false"
       TZ: ${TZ}
     volumes:
       - prefect-data:/root/.prefect
@@ -94,6 +97,7 @@ services:
       --allowed-hosts mlflow,mlflow:5000,localhost,localhost:${MLFLOW_PORT:-5000},127.0.0.1,127.0.0.1:${MLFLOW_PORT:-5000}
     environment:
       TZ: ${TZ}
+      MLFLOW_DISABLE_TELEMETRY: "true"
     volumes:
       - mlflow-data:/mlflow
     ports:

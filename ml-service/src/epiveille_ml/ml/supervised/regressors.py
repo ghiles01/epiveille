@@ -58,9 +58,13 @@ def lasso(**params: Any) -> Any:
         ),
         Param("random_state", "int", 42, "Graine aléatoire"),
     ),
+    implemented=True,
 )
 def random_forest_regressor(**params: Any) -> Any:
-    raise NotImplementedYet("Forêt aléatoire", "lot 2")
+    """Même modèle que random_forest dans classifiers.py."""
+    from sklearn.ensemble import RandomForestRegressor
+
+    return RandomForestRegressor(n_jobs=-1, **params)
 
 
 @register(

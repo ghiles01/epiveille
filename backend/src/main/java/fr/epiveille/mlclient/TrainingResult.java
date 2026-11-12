@@ -1,0 +1,35 @@
+package fr.epiveille.mlclient;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Résultat d'un entraînement (réponse de POST /training dans ml-service).
+ *
+ * @param runId identifiant du run dans MLflow, null si MLflow n'a pas répondu
+ * @param experiment nom de l'expérience MLflow, par exemple "atelier-classification"
+ * @param trackingWarning message à afficher si le run n'a pas été enregistré
+ * @param metrics mesures sur la partie test (accuracy, f1, roc_auc… ou mae, rmse, r2)
+ * @param labels classes, dans l'ordre des lignes et colonnes de confusionMatrix
+ * @param confusionMatrix [classe réelle][classe prédite], vide en régression
+ * @param featureImportances colonnes les plus utiles au modèle (vide si le modèle n'en donne pas)
+ */
+public record TrainingResult(
+    String runId,
+    String experiment,
+    String trackingWarning,
+    String family,
+    String algorithm,
+    String dataset,
+    String target,
+    int trainRows,
+    int testRows,
+    Map<String, Double> metrics,
+    List<String> labels,
+    List<List<Integer>> confusionMatrix,
+    List<FeatureImportance> featureImportances,
+    double durationSeconds) {
+
+    public record FeatureImportance(String feature, double importance) {
+    }
+}

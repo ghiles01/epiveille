@@ -24,3 +24,53 @@ export interface Algorithm {
   params: AlgorithmParam[]
   implemented: boolean
 }
+
+export type SupervisedTask = 'classification' | 'regression'
+
+/** Jeu de démonstration (GET /api/training/datasets). */
+export interface DemoDataset {
+  ref: string
+  label: string
+  task: SupervisedTask
+  target: string
+  description: string
+  source: string
+  rows: number
+  columns: number
+}
+
+/** Demande d'entraînement (POST /api/training). */
+export interface TrainingRequest {
+  family: SupervisedTask
+  algorithm: string
+  dataset: string
+  target: string
+  params: Record<string, ParamValue>
+  testSize: number
+}
+
+export type ParamValue = number | string | boolean | null
+
+export interface FeatureImportance {
+  feature: string
+  importance: number
+}
+
+/** Résultat d'un entraînement, mesuré sur la partie test. */
+export interface TrainingResult {
+  runId: string | null
+  experiment: string
+  trackingWarning: string | null
+  family: SupervisedTask
+  algorithm: string
+  dataset: string
+  target: string
+  trainRows: number
+  testRows: number
+  metrics: Record<string, number>
+  labels: string[]
+  /** confusionMatrix[réelle][prédite], dans l'ordre de labels. */
+  confusionMatrix: number[][]
+  featureImportances: FeatureImportance[]
+  durationSeconds: number
+}

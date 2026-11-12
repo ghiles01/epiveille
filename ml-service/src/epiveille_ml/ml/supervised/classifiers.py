@@ -26,7 +26,7 @@ def decision_tree(**params: Any) -> Any:
     "classification",
     "random_forest",
     "Forêt aléatoire",
-    description="Robuste, demande peu de réglages. Exemple complet à l'étape 7.",
+    description="Robuste, demande peu de réglages.",
     params=(
         Param("n_estimators", "int", 200, "Nombre d'arbres", min=10, max=2000),
         Param(
@@ -40,9 +40,19 @@ def decision_tree(**params: Any) -> Any:
         ),
         Param("random_state", "int", 42, "Graine aléatoire"),
     ),
+    implemented=True,
 )
 def random_forest(**params: Any) -> Any:
-    raise NotImplementedYet("Forêt aléatoire", "lot 2")
+    """EXEMPLE DE RÉFÉRENCE : copiez ce modèle pour coder les autres algorithmes.
+
+    1. La fonction reçoit les réglages déjà convertis et vérifiés par le registre.
+    2. Elle renvoie un objet scikit-learn non entraîné (fit/predict).
+    3. On passe implemented=True dans @register quand elle est codée et testée.
+    """
+    # Import dans la fonction : le service démarre plus vite.
+    from sklearn.ensemble import RandomForestClassifier
+
+    return RandomForestClassifier(n_jobs=-1, **params)
 
 
 @register(

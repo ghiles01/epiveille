@@ -1,0 +1,94 @@
+"""Entraînement supervisé : la demande et le résultat (JSON en camelCase)."""
+
+from typing import Any, Literal
+
+from pydantic import Field
+
+from epiveille_ml.api.schemas.common import ApiModel
+from epiveille_ml.data.demo import DemoDataset
+from epiveille_ml.ml.supervised.train import TrainingOutcome
+
+
+class TrainingRequest(ApiModel):
+    family: Literal["classification", "regression"]
+    algorithm: str = Field(min_length=1, examples=["random_forest"])
+    dataset: str = Field(min_length=1, examples=["demo:breast_cancer"])
+    target: str = Field(min_length=1, examples=["diagnostic"])
+    params: dict[str, Any] = Field(default_factory=dict, examples=[{"n_estimators": 200}])
+    test_size: float = Field(
+        0.25, ge=0.1, le=0.5, description="Part des lignes gardées pour le test"
+    )
+    # Rempli par le backend avec l'utilisateur connecté, pas par l'interface.
+    requested_by: str | None = None
+
+
+class FeatureImportanceOut(ApiModel):
+    feature: str
+    importance: float
+
+
+class TrainingResult(ApiModel):
+    run_id: str | None
+    experiment: str
+    # Message affiché quand le run n'a pas pu être enregistré dans MLflow.
+    tracking_warning: str | None
+    family: str
+    algorithm: str
+    dataset: str
+    target: str
+    train_rows: int
+    test_rows: int
+    metrics: dict[str, float]
+    labels: list[str]
+    confusion_matrix: list[list[int]]
+    feature_importances: list[FeatureImportanceOut]
+    duration_seconds: float
+
+    @classmethod
+    def from_outcome(cls, outcome: TrainingOutcome) -> "TrainingResult":
+        warning = None
+        if outcome.run_id is None:
+            warning = "Résultat non enregistré dans MLflow : voir les logs de ml-service."
+        return cls(
+            run_id=outcome.run_id,
+            experiment=outcome.experiment,
+            tracking_warning=warning,
+            family=outcome.family,
+            algorithm=outcome.algorithm,
+            dataset=outcome.dataset,
+            target=outcome.target,
+            train_rows=outcome.train_rows,
+            test_rows=outcome.test_rows,
+            metrics=outcome.evaluation.metrics,
+            labels=outcome.evaluation.labels,
+            confusion_matrix=outcome.evaluation.confusion_matrix,
+            feature_importances=[
+                FeatureImportanceOut(feature=name, importance=value)
+                for name, value in outcome.feature_importances
+            ],
+            duration_seconds=outcome.duration_seconds,
+        )
+
+
+class DemoDatasetOut(ApiModel):
+    ref: str
+    label: str
+    task: str
+    target: str
+    description: str
+    source: str
+    rows: int
+    columns: int
+
+    @classmethod
+    def from_demo(cls, dataset: DemoDataset, rows: int, columns: int) -> "DemoDatasetOut":
+        return cls(
+            ref=dataset.ref,
+            label=dataset.label,
+            task=dataset.task,
+            target=dataset.target,
+            description=dataset.description,
+            source=dataset.source,
+            rows=rows,
+            columns=columns,
+        )

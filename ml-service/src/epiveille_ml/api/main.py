@@ -17,6 +17,7 @@ from epiveille_ml.api.routers import (
     preprocessing,
     profile,
     pyexec,
+    training,
 )
 from epiveille_ml.core import registry
 from epiveille_ml.core.log import setup_logging
@@ -49,6 +50,7 @@ for module in (
     forecasts,
     models,
     pyexec,
+    training,
 ):
     app.include_router(module.router)
 

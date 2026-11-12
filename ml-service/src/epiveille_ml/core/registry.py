@@ -8,10 +8,13 @@ Guide : docs/guides/04_ajouter_un_algorithme.md
 from __future__ import annotations
 
 import importlib
+import math
 import pkgutil
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal
+
+from epiveille_ml.core.errors import InvalidParamsError, UnknownAlgorithmError
 
 Family = Literal[
     "classification",
@@ -111,20 +114,94 @@ def list_algorithms(family: Family | None = None) -> list[AlgorithmInfo]:
 
 
 def get(family: Family, key: str) -> AlgorithmInfo:
-    """Un algorithme précis. Lève KeyError s'il n'existe pas."""
+    """Un algorithme précis. Lève UnknownAlgorithmError (une KeyError) s'il n'existe pas."""
     load_all()
     try:
         return _REGISTRY[(family, key)]
     except KeyError:
-        raise KeyError(f"Algorithme inconnu : {family}/{key}") from None
+        raise UnknownAlgorithmError(f"Algorithme inconnu : {family}/{key}") from None
+
+
+def resolve_params(family: Family, key: str, params: Mapping[str, Any]) -> dict[str, Any]:
+    """Les réglages complets : valeurs reçues converties et vérifiées, défauts pour le reste.
+
+    Les valeurs viennent souvent de l'interface (JSON) : "12" ou 12.0 deviennent 12 pour
+    un réglage entier. Une valeur vide (None ou "") reprend la valeur par défaut.
+    Lève InvalidParamsError (réponse 422) si un réglage est inconnu ou invalide.
+    """
+    info = get(family, key)
+    by_name = {param.name: param for param in info.params}
+    unknown = sorted(set(params) - set(by_name))
+    if unknown:
+        raise InvalidParamsError(f"Réglages inconnus pour {family}/{key} : {', '.join(unknown)}")
+    values = {name: param.default for name, param in by_name.items()}
+    for name, value in params.items():
+        values[name] = coerce_param(by_name[name], value)
+    return values
 
 
 def create(family: Family, key: str, **params: Any) -> Any:
-    """Fabrique l'algorithme, en complétant les réglages absents par leur valeur par défaut."""
+    """Fabrique l'algorithme avec ses réglages (voir resolve_params).
+
+    Lève NotImplementedYet (réponse 501) si l'algorithme n'est pas encore codé.
+    """
     info = get(family, key)
-    values = {param.name: param.default for param in info.params}
-    unknown = set(params) - set(values)
-    if unknown:
-        raise ValueError(f"Réglages inconnus pour {family}/{key} : {sorted(unknown)}")
-    values.update(params)
-    return info.factory(**values)
+    return info.factory(**resolve_params(family, key, params))
+
+
+def coerce_param(param: Param, value: Any) -> Any:
+    """Convertit une valeur au type du réglage et vérifie ses bornes."""
+    if value is None or value == "":
+        return param.default
+    if param.type == "choice":
+        if str(value) not in param.choices:
+            raise InvalidParamsError(f"« {param.label} » doit valoir : {', '.join(param.choices)}.")
+        return str(value)
+    try:
+        converted = _CONVERTERS[param.type](value)
+    except (TypeError, ValueError):
+        raise InvalidParamsError(f"« {param.label} » : valeur invalide ({value!r}).") from None
+    if param.type in ("int", "float"):
+        if param.min is not None and converted < param.min:
+            raise InvalidParamsError(f"« {param.label} » doit être au moins {param.min:g}.")
+        if param.max is not None and converted > param.max:
+            raise InvalidParamsError(f"« {param.label} » doit être au plus {param.max:g}.")
+    return converted
+
+
+def _to_int(value: Any) -> int:
+    if isinstance(value, bool):
+        raise TypeError("booléen")
+    if isinstance(value, float):
+        if not value.is_integer():
+            raise ValueError("nombre à virgule")
+        return int(value)
+    return int(value)
+
+
+def _to_float(value: Any) -> float:
+    if isinstance(value, bool):
+        raise TypeError("booléen")
+    converted = float(value)
+    if not math.isfinite(converted):
+        raise ValueError("valeur infinie")
+    return converted
+
+
+def _to_bool(value: Any) -> bool:
+    if isinstance(value, bool):
+        return value
+    text = str(value).strip().lower()
+    if text in ("true", "1", "oui"):
+        return True
+    if text in ("false", "0", "non"):
+        return False
+    raise ValueError("booléen attendu")
+
+
+_CONVERTERS: dict[str, Callable[[Any], Any]] = {
+    "int": _to_int,
+    "float": _to_float,
+    "bool": _to_bool,
+    "str": str,
+}

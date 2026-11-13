@@ -28,6 +28,15 @@ cd epiveille
 `git clone` télécharge le dépôt dans un dossier `epiveille`. Il faut avoir été invité sur le dépôt
 GitHub ; au premier `clone`, une fenêtre de connexion à GitHub s'ouvre.
 
+Puis, une seule fois :
+
+```
+git config core.hooksPath .githooks
+```
+
+Cette commande active un garde-fou : Git refusera tout push direct sur `main`. On travaille
+toujours sur une branche, puis on ouvre une pull request (`CONTRIBUTING.md`).
+
 ## 3. Créer le fichier `.env`
 
 `.env` contient les réglages et les mots de passe de **votre** installation. Il n'est jamais envoyé

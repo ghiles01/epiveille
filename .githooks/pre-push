@@ -1,0 +1,19 @@
+#!/bin/sh
+# Refuse les push directs sur main : on passe par une branche et une pull request
+# (voir CONTRIBUTING.md). Activé une fois par personne avec :
+#     git config core.hooksPath .githooks
+# Vraie urgence seulement : git push --no-verify
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+    if [ "$remote_ref" = "refs/heads/main" ]; then
+        echo "" >&2
+        echo "Push direct sur main refusé." >&2
+        echo "Créez une branche, poussez-la, puis ouvrez une pull request :" >&2
+        echo "    git switch -c lot2/mon-sujet" >&2
+        echo "    git push -u origin lot2/mon-sujet" >&2
+        echo "Détails : CONTRIBUTING.md" >&2
+        echo "" >&2
+        exit 1
+    fi
+done
+exit 0

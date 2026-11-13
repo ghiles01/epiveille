@@ -48,6 +48,17 @@ Ces règles évitent la plupart des conflits entre lots. Elles sont expliquées 
 `main` contient toujours une version qui marche. On n'y écrit jamais directement :
 chaque tâche a sa branche, puis une pull request.
 
+GitHub ne peut pas bloquer les push sur `main` pour un dépôt privé gratuit. C'est donc votre Git qui
+le fait, avec un petit script versionné dans `.githooks/`. Activez-le **une fois**, juste après le
+clone :
+
+```
+git config core.hooksPath .githooks
+```
+
+Un `git push` vers `main` est alors refusé avec un message qui explique quoi faire. Les fusions
+se font sur GitHub, par le bouton de la pull request.
+
 Nom d'une branche : `lot<numéro>/<sujet-court>`, par exemple `lot2/arbre-de-decision`.
 
 ```
@@ -105,6 +116,10 @@ Une pull request est fusionnée quand :
 1. les vérifications de GitHub sont vertes (onglet **Checks**) ;
 2. une autre personne l'a relue et approuvée ;
 3. elle est fusionnée avec **Squash and merge** : un seul commit propre arrive dans `main`.
+
+GitHub laisse techniquement fusionner sans ces conditions sur un dépôt privé gratuit : c'est une
+règle d'équipe, à respecter même quand on est pressé. Personne ne fusionne sa propre pull request
+sans relecture.
 
 Après la fusion, on supprime la branche (bouton proposé par GitHub), puis chez soi :
 

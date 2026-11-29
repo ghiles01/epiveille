@@ -26,6 +26,8 @@ ses résultats seraient faussement bons.
 
 ## 2. Exemple : Sentinelles
 
+Version simplifiée du vrai connecteur (`data/connectors/sentinelles.py`, codé et testé).
+
 ```python
 from __future__ import annotations
 
@@ -41,7 +43,7 @@ from epiveille_ml.data.connectors.base import BaseConnector
 if TYPE_CHECKING:
     import pandas as pd
 
-URL = "https://www.sentiweb.fr/datasets/incidence-RDD-{indicator}.csv"  # à vérifier sur le site
+URL = "https://www.sentiweb.fr/datasets/all/inc-{indicator}-RDD.csv"
 INDICATORS = {"syndrome_grippal": 3, "diarrhee_aigue": 6}
 
 

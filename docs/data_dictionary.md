@@ -15,11 +15,13 @@ Incidence hebdomadaire des syndromes grippaux vus en médecine générale. Site 
 https://www.sentiweb.fr (rubrique Données). Description officielle des fichiers :
 https://ns.sentiweb.fr/incidence/csv-schema-v1.json
 
-- Fichier régional : `incidence-RDD-<indicateur>.csv`. `RDD` désigne les régions issues de la
-  réforme de 2016 (`REG` : anciennes régions, `PAY` : France métropolitaine).
+- Fichier régional : https://www.sentiweb.fr/datasets/all/inc-<indicateur>-RDD.csv (vérifié en
+  novembre 2026, environ 1,3 Mo, historique depuis la semaine 1984-S44). `RDD` désigne les régions
+  issues de la réforme de 2016 (`REG` : anciennes régions, `PAY` : France métropolitaine).
+- La première ligne est un commentaire qui commence par `#` (source et métadonnées en JSON).
+- Certaines lignes anciennes n'ont pas de valeur : le connecteur les retire.
 - Indicateur 3 : syndrome grippal (voir `data/connectors/sentinelles.py`).
-- Encodage du fichier : ISO-8859-1 (et non UTF-8). Regardez les premières lignes du fichier avant
-  d'écrire la lecture.
+- Encodage du fichier : ISO-8859-1 (et non UTF-8).
 
 | Colonne | Type | Contenu |
 |---|---|---|

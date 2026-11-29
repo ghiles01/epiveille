@@ -1,0 +1,12 @@
+# {"source":"r&#233;seau Sentinelles, INSERM, Sorbonne Universit&#233;, https:\/\/www.sentiweb.fr","meta":{"period":[198444,202647],"geo":["RDD",0],"geo_ref":"insee","indicator":3,"type":"all","conf_int":true,"compact":false,"age_group":false,"span":"all"},"date":"2026-11-25T17:16:47+01:00","bundle":"1795623400"}
+week,indicator,inc,inc_low,inc_up,inc100,inc100_low,inc100_up,geo_insee,geo_name
+202647,3,6805,4055,9555,120,71,169,44,GRAND EST
+202647,3,7492,4759,10225,119,76,162,75,NOUVELLE-AQUITAINE
+202647,3,9144,6458,11830,109,77,141,84,AUVERGNE-RHONE-ALPES
+202647,3,7424,5174,9674,258,180,336,27,BOURGOGNE-FRANCHE-COMTE
+202647,3,5964,3910,8018,169,111,227,53,BRETAGNE
+# Lignes suivantes ajoutées pour les tests (semaines plus anciennes, valeur manquante).
+202646,3,6100,3900,8300,108,69,147,44,GRAND EST
+202601,3,52000,47000,57000,650,590,710,84,AUVERGNE-RHONE-ALPES
+202552,3,61000,55000,67000,762,690,834,84,AUVERGNE-RHONE-ALPES
+202552,3,,,,,,,94,CORSE

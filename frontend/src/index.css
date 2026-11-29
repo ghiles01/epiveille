@@ -1,11 +1,31 @@
+/*
+ * Couleurs et styles de base. Les couleurs viennent de la charte graphique :
+ * bleu-teal pour les actions, cyan pour les accents, encre foncée pour les titres.
+ * On n'écrit jamais une couleur en dur ailleurs : on utilise ces variables.
+ */
 :root {
   font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  color: #1f2d36;
-  background: #f4f7f9;
-  --principal: #145374;
-  --principal-fonce: #0b2533;
-  --accent: #0f7c7a;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--texte);
+  background: var(--fond);
+  -webkit-font-smoothing: antialiased;
+
+  --principal: #0e7490; /* boutons, liens, élément actif */
+  --principal-fonce: #155e75; /* survol */
+  --principal-clair: #e6f6f8; /* fond d'un élément actif */
+  --accent: #0f7c7a; /* « Veille » du logo sur fond clair */
+  --accent-clair: #5eead4; /* prévision du logo, indicateurs */
+  --encre: #0a3d4d; /* titres */
+  --texte: #1e2b33;
+  --texte-doux: #5b6b78;
+  --fond: #f6f8fb;
+  --surface: #ffffff;
+  --bord: #e4e9ef;
   --erreur: #b42318;
+  --ombre: 0 2px 6px rgba(16, 42, 55, 0.04), 0 10px 30px rgba(16, 42, 55, 0.07);
+  --rayon: 16px;
+  --titres: 'Space Grotesk', Inter, system-ui, sans-serif;
 }
 
 * {
@@ -17,28 +37,72 @@ body {
   min-height: 100vh;
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--titres);
+  color: var(--encre);
+  letter-spacing: -0.01em;
+}
+
+a {
+  color: var(--principal);
+}
+
 button {
   font: inherit;
+  font-weight: 500;
   cursor: pointer;
   border: none;
-  border-radius: 6px;
-  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  padding: 0.6rem 1.1rem;
   background: var(--principal);
   color: #fff;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
 }
 
 button:hover {
   background: var(--principal-fonce);
 }
 
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 3px solid rgba(14, 116, 144, 0.35);
+  outline-offset: 2px;
+}
+
 button:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: default;
 }
 
-input {
+input,
+select {
   font: inherit;
-  padding: 0.55rem 0.7rem;
-  border: 1px solid #c7d3db;
-  border-radius: 6px;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--bord);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--texte);
+  transition: border-color 0.15s ease;
+}
+
+input:hover,
+select:hover {
+  border-color: #c9d3dc;
+}
+
+input:focus,
+select:focus {
+  border-color: var(--principal);
+}
+
+code {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.88em;
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  background: #eef2f6;
 }

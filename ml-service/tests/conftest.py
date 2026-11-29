@@ -53,3 +53,39 @@ def settings_env(monkeypatch: pytest.MonkeyPatch):
 
     yield set_env
     get_settings.cache_clear()
+
+
+@pytest.fixture(scope="session")
+def db_engine():
+    """Connexion à une vraie base PostgreSQL, avec les migrations appliquées.
+
+    Les tests qui la demandent sont sautés si la base ne répond pas. Ils tournent dans le
+    conteneur (docker compose exec ml-service pytest) et sur GitHub (base de test).
+    """
+    from alembic import command
+    from alembic.config import Config
+    from sqlalchemy import create_engine, text
+
+    engine = create_engine(get_settings().database_url, connect_args={"connect_timeout": 3})
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("select 1"))
+    except Exception as error:  # base absente : on saute, on ne plante pas
+        pytest.skip(f"Base de données injoignable : {type(error).__name__}")
+    command.upgrade(Config("alembic.ini"), "head")
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture
+def db_session(db_engine):
+    """Une session dont tout est annulé à la fin du test : la base reste propre."""
+    from sqlalchemy.orm import Session
+
+    connection = db_engine.connect()
+    transaction = connection.begin()
+    session = Session(bind=connection, join_transaction_mode="create_savepoint")
+    yield session
+    session.close()
+    transaction.rollback()
+    connection.close()

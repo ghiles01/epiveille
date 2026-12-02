@@ -11,13 +11,16 @@ from datetime import date
 
 from epiveille_ml.core import clock
 from epiveille_ml.core.errors import DataValidationError
-from epiveille_ml.data.connectors.sentinelles import SentinellesConnector, parse
+from epiveille_ml.data.connectors import odisse, sentinelles
 from epiveille_ml.db.repositories import observations as repo
 
 log = logging.getLogger(__name__)
 
-# Les sources collectées. Odissé s'ajoutera ici quand son connecteur sera codé.
-SOURCES = {"sentinelles": (SentinellesConnector, parse)}
+# Les sources collectées : (connecteur, fonction de conversion).
+SOURCES = {
+    "sentinelles": (sentinelles.SentinellesConnector, sentinelles.parse),
+    "odisse": (odisse.OdisseConnector, odisse.parse),
+}
 
 
 @dataclass(frozen=True)

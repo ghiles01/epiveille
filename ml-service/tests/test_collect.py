@@ -80,3 +80,16 @@ def test_nothing_known_yet_is_refused(db_session, fake_download):
 def test_unknown_source():
     with pytest.raises(DataValidationError, match="Source inconnue"):
         collect("meteo", as_of=date(2026, 11, 29))
+
+
+def test_collect_odisse(db_session, monkeypatch):
+    from epiveille_ml.data.connectors.odisse import OdisseConnector
+
+    sample = (Path(__file__).parent / "data" / "odisse_extrait.csv").read_bytes()
+    monkeypatch.setattr(OdisseConnector, "download", lambda self: sample)
+    result = collect("odisse", as_of=date(2026, 12, 2), session=db_session)
+
+    assert result.created
+    table = repo.load_observations(db_session, result.snapshot_id)
+    assert set(table["indicator"]) == {"urgences_taux", "hospit_taux", "sos_taux"}
+    assert len(table) == result.rows == 13

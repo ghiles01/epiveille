@@ -13,8 +13,8 @@ from epiveille_ml.data.collect import SOURCES, collect
 def backfill() -> list[dict]:
     """Télécharge tout l'historique de chaque source et l'enregistre dans un instantané.
 
-    Fait : Sentinelles (un seul fichier contient tout l'historique depuis 1984).
-    Reste à faire : Odissé, contrôle des données (data/validation.py),
+    Fait : Sentinelles (historique depuis 1984) et Odissé (urgences et SOS Médecins).
+    Reste à faire : contrôle des données (data/validation.py),
     construction des quatre jeux (data/epidemic).
     """
     logger = get_run_logger()

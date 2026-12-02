@@ -149,22 +149,31 @@ Prévus ensuite : vacances scolaires, phase de l'épidémie (lot 3, `ml/forecast
 
 ### Profils de saisons (`season_profiles.py`)
 
-Une ligne = une région, une saison. Sert au clustering.
+Une ligne = une région, une saison. Sert au clustering. Indicateur par défaut :
+`sentinelles_inc100`, connu depuis 1984. Les semaines sont des positions dans la saison
+(1 = semaine 40).
+
+Pas de seuil épidémique absolu : la **période épidémique** est l'ensemble des semaines où
+l'indicateur dépasse la moitié de son pic (« largeur à mi-hauteur »).
 
 | Colonne | Contenu |
 |---|---|
 | `region_code`, `season` | Identifiants |
-| `start_week`, `peak_week` | Semaine de début de l'épidémie, semaine du pic |
-| `peak_value` | Intensité du pic |
-| `duration_weeks` | Durée de la phase épidémique |
-| `rise_speed`, `fall_speed` | Vitesse de montée et de descente |
-| `share_0_4`, `share_65_plus` | Part des 0-4 ans et des 65 ans et plus |
+| `complete` | Faux pour la saison en cours ou une saison trop peu observée (moins de 20 semaines) |
+| `atypical` | Vrai pour 2020-2021 |
+| `weeks_observed` | Nombre de semaines de saison connues |
+| `peak_value`, `peak_week` | Hauteur et position du pic |
+| `start_week`, `end_week`, `duration_weeks` | Début, fin et durée de la période épidémique |
+| `rise_weeks`, `fall_weeks` | Semaines du début au pic, puis du pic à la fin |
+| `total` | Somme de l'indicateur sur la saison |
+| `ratio_0_4`, `ratio_65_plus` | Urgences pour grippe chez les 0-4 ans et les 65 ans et plus, rapportées à tous âges (moyenne de saison) ; vides avant Odissé |
 
 ### Courbes de saisons (`season_curves.py`)
 
-Une ligne = une région, une saison. Colonnes `w01` à `w28` : la valeur de chaque semaine, de la
-semaine 40 à la semaine 15 suivante, normalisée (pic = 1). Une année à 53 semaines ajoute
-une colonne `w29`. Sert au clustering de séries et à la recherche de saisons semblables.
+Une ligne = une région, une saison. Colonnes `w01` à `w29` : la valeur de chaque semaine, de la
+semaine 40 à la semaine 15 suivante, divisée par le pic de la saison. `w29` n'existe que si
+l'année de départ compte 53 semaines. Aussi : `complete`, `atypical`, `peak_value`. Sert au
+clustering de séries et à la recherche de saisons semblables.
 
 ### Table des événements (`events.py`)
 

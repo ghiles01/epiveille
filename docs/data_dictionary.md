@@ -58,8 +58,22 @@ Trois indicateurs hebdomadaires, tous âges et pour quatre classes d'âge (0-4, 
   domicile des patients.
 - Les semaines les plus récentes peuvent encore être corrigées. C'est pourquoi chaque collecte est
   conservée telle quelle (instantané, voir plus bas).
-- Les noms exacts des colonnes se lisent dans l'onglet **API** de la page du jeu : le lot 1 les
-  recopie ici en codant `data/connectors/odisse.py`.
+- Le jeu couvre aussi l'outre-mer (codes `01` à `06`) : le connecteur ne garde que les 13 régions
+  métropolitaines.
+
+Colonnes de l'export CSV (vérifiées en décembre 2026 ; UTF-8 avec BOM, séparateur `;`,
+environ 33 000 lignes) :
+
+| Colonne | Type | Contenu |
+|---|---|---|
+| `date_complet` | date | Lundi de la semaine |
+| `semaine` | texte | Déjà au format commun, par exemple `2026-S47` |
+| `reglib` | texte | Nom de la région, pour l'affichage seulement |
+| `region` | texte | Code INSEE de la région, sur deux chiffres |
+| `sursaud_cl_age_gene` | texte | `Tous âges`, `00-04 ans`, `05-14 ans`, `15-64 ans`, `65 ans ou plus` |
+| `taux_passages_grippe_sau` | décimal | Passages aux urgences (devient `urgences_taux`) |
+| `taux_hospit_grippe_sau` | décimal | Hospitalisations après passage (devient `hospit_taux`) |
+| `taux_actes_grippe_sos` | décimal | Actes SOS Médecins (devient `sos_taux`) ; vide si pas de SOS Médecins |
 
 ### Données de référence
 
@@ -91,7 +105,7 @@ Chaque source est convertie au même format par son connecteur (`fetch` de
 | `age_group` | texte | `65+` | `tous`, `0-4`, `5-14`, `15-64`, `65+` |
 | `value` | décimal | `312.5` | Taux pour 100 000 |
 
-**Proposition** de codes d'indicateur :
+Codes d'indicateur :
 
 | `indicator` | Source | Classes d'âge |
 |---|---|---|
@@ -177,7 +191,7 @@ Sert aux règles d'association.
 | Colonne | Type | Contenu |
 |---|---|---|
 | `id` | integer | Identifiant |
-| `source` | varchar(40) | `sentinelles` (bientôt `odisse`) |
+| `source` | varchar(40) | `sentinelles` ou `odisse` |
 | `as_of` | date | Date « de la plateforme » de la collecte (`clock.today()`) |
 | `collected_at` | timestamptz | Date et heure réelles de la collecte |
 | `row_count` | integer | Nombre d'observations |

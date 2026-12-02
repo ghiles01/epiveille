@@ -1,0 +1,14 @@
+﻿date_complet;semaine;reglib;sursaud_cl_age_gene;taux_passages_grippe_sau;taux_hospit_grippe_sau;taux_actes_grippe_sos;region
+2026-11-16;2026-S47;Guadeloupe;05-14 ans;0.0;0.0;;01
+2026-11-16;2026-S47;Guadeloupe;15-64 ans;192.12295869;735.29411765;;01
+2026-11-16;2026-S47;Guadeloupe;Tous âges;217.50951604;361.01083032;;01
+2026-11-16;2026-S47;Martinique;00-04 ans;531.91489362;0.0;1639.3442623;02
+2026-11-16;2026-S47;Martinique;65 ans ou plus;242.13075061;531.91489362;1149.4252874;02
+2026-11-16;2026-S47;Guyane;00-04 ans;6060.6060606;3174.6031746;;03
+2026-11-16;2026-S47;Mayotte;65 ans ou plus;0.0;0.0;;06
+2026-11-16;2026-S47;Île-de-France;15-64 ans;1015.0812065;422.62024552;7550.1009787;11
+2026-11-16;2026-S47;Auvergne-Rhône-Alpes;Tous âges;820.5;310.2;5120.7;84
+2026-11-16;2026-S47;Corse;65 ans ou plus;150.0;;;94
+2026-11-09;2026-S46;Auvergne-Rhône-Alpes;Tous âges;640.0;250.0;4300.0;84
+2026-11-09;2026-S46;Auvergne-Rhône-Alpes;Classe inconnue;1.0;1.0;1.0;84
+2026-01-05;2026-S02;Île-de-France;00-04 ans;2400.0;900.0;15000.0;11

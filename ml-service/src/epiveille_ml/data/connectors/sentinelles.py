@@ -19,7 +19,7 @@ from datetime import date
 from typing import TYPE_CHECKING
 
 from epiveille_ml.core.errors import DataValidationError
-from epiveille_ml.data.connectors.base import BaseConnector
+from epiveille_ml.data.connectors.base import COMMON_COLUMNS, BaseConnector, iso_week
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -33,7 +33,6 @@ INDICATORS = {
 }
 
 REQUIRED_COLUMNS = {"week", "inc100", "geo_insee"}
-COMMON_COLUMNS = ["region_code", "week", "indicator", "age_group", "value"]
 
 
 class SentinellesConnector(BaseConnector):
@@ -95,7 +94,4 @@ def parse(content: bytes, as_of: date) -> pd.DataFrame:
     return table.sort_values(["week", "region_code"]).reset_index(drop=True)[COMMON_COLUMNS]
 
 
-def iso_week(day: date) -> str:
-    """La semaine ISO d'une date, au format commun : 2026-11-29 donne "2026-S48"."""
-    year, week, _ = day.isocalendar()
-    return f"{year}-S{week:02d}"
+__all__ = ["URL", "SentinellesConnector", "iso_week", "parse"]

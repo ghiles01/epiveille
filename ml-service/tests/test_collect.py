@@ -93,3 +93,17 @@ def test_collect_odisse(db_session, monkeypatch):
     table = repo.load_observations(db_session, result.snapshot_id)
     assert set(table["indicator"]) == {"urgences_taux", "hospit_taux", "sos_taux"}
     assert len(table) == result.rows == 13
+
+
+def test_known_observations_combine_sources_as_of_a_date(db_session, fake_download, monkeypatch):
+    from epiveille_ml.data.connectors.odisse import OdisseConnector
+
+    odisse = (Path(__file__).parent / "data" / "odisse_extrait.csv").read_bytes()
+    monkeypatch.setattr(OdisseConnector, "download", lambda self: odisse)
+    collect("sentinelles", as_of=date(2026, 11, 29), session=db_session)
+    collect("odisse", as_of=date(2026, 12, 2), session=db_session)
+
+    before = repo.load_known_observations(db_session, as_of=date(2026, 11, 30))
+    assert set(before["indicator"]) == {"sentinelles_inc100"}  # Odissé collecté plus tard
+    after = repo.load_known_observations(db_session, as_of=date(2026, 12, 2))
+    assert len(after) == 8 + 13

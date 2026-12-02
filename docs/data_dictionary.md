@@ -177,10 +177,34 @@ clustering de séries et à la recherche de saisons semblables.
 
 ### Table des événements (`events.py`)
 
-Une ligne = une région, une semaine. Colonne `events` : la liste des événements observés, par
-exemple `sentinelles_forte_hausse`, `urgences_0_4_eleve`, `fin_decembre`,
-`voisine_en_epidemie`, et les événements de la semaine suivante préfixés `suivante_`.
-Sert aux règles d'association.
+Une ligne = une région, une semaine de saison (S40 à S15), connue à la date `as_of`. Sert aux
+règles d'association (lot 4).
+
+| Colonne | Contenu |
+|---|---|
+| `region_code`, `week`, `season` | La région, la semaine et sa saison |
+| `next_known` | Faux pour la dernière semaine connue : la semaine suivante n'est pas encore là |
+| `events` | La liste des événements de la semaine (liste vide possible) |
+
+Les événements (seuils par défaut, modifiables avec le paramètre `thresholds`) :
+
+| Événement | Quand |
+|---|---|
+| `sentinelles_hausse`, `urgences_hausse`, `sos_hausse` | Valeur > semaine précédente × 1,2 |
+| `…_forte_hausse` | Valeur > semaine précédente × 1,5 |
+| `…_baisse` | Valeur < semaine précédente × 0,8 |
+| `urgences_0_4_eleve` | Urgences des 0-4 ans ≥ 2 × urgences tous âges |
+| `urgences_65_eleve` | Urgences des 65 ans et plus ≥ urgences tous âges |
+| `en_epidemie` | Sentinelles ≥ seuil de la région : le 75e centile de ses semaines de saison des saisons **précédentes** (au moins 3 saisons, sinon pas de seuil) |
+| `debut_epidemie` | `en_epidemie` cette semaine, pas la semaine précédente |
+| `voisine_en_epidemie` | Une région voisine est `en_epidemie` la même semaine |
+| `fin_decembre`, `janvier` | Semaines 51 à 53, semaines 1 à 4 |
+| `debut_saison`, `fin_saison` | 8 premières semaines de la saison, 20e semaine et après |
+| `suivante_…` | Un événement observé la semaine suivante (pas le calendrier) |
+
+Les hausses et baisses ne sont pas calculées si la semaine précédente manque ou vaut zéro. Le
+seuil d'épidémie est une simplification : Sentinelles publie son propre seuil, calculé par
+régression périodique.
 
 ## 4. Les tables de la base
 

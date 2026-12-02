@@ -172,12 +172,29 @@ Sert aux règles d'association.
 
 ### Schéma `ml` (ml-service, Alembic)
 
-Vide pour l'instant. Tables prévues (`db/models/__init__.py`) :
+**`ml.snapshots`**, une collecte d'une source, jamais écrasée (`db/models/snapshots.py`) :
+
+| Colonne | Type | Contenu |
+|---|---|---|
+| `id` | integer | Identifiant |
+| `source` | varchar(40) | `sentinelles` (bientôt `odisse`) |
+| `as_of` | date | Date « de la plateforme » de la collecte (`clock.today()`) |
+| `collected_at` | timestamptz | Date et heure réelles de la collecte |
+| `row_count` | integer | Nombre d'observations |
+| `sha256` | varchar(64) | Empreinte du fichier brut : un fichier identique n'est pas réenregistré |
+| `raw_gzip` | bytea | Le fichier brut tel que publié, compressé |
+
+**`ml.observations`**, les valeurs au format commun (section 2), une ligne par instantané, région,
+semaine, indicateur et classe d'âge (`db/models/observations.py`) : `snapshot_id`, `region_code`,
+`week`, `indicator`, `age_group`, `value`.
+
+Pour savoir ce qui était connu à une date : `latest_snapshot(session, source, as_of=…)`
+(`db/repositories/observations.py`).
+
+Tables prévues ensuite :
 
 | Fichier du modèle | Contenu | Lot |
 |---|---|---|
-| `snapshots.py` | Instantanés des données collectées : date, source, fichier | 1 |
-| `observations.py` | Les valeurs au format commun (section 2), liées à leur instantané | 1 |
 | `runs.py` | Chaque entraînement ou analyse : type, réglages, statut, run MLflow | 3 |
 | `results.py` | Prévisions, groupes, règles, anomalies, liés à un run | 3, 4 |
 | `metrics.py` | Historique de l'erreur, de la dérive et de la stabilité | 3 |

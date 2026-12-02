@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     postgres_password: str = ""
     postgres_db: str = "epiveille"
     db_host: str = "db"
+    db_port: int = 5432
 
     mlflow_tracking_uri: str = "http://mlflow:5000"
     prefect_api_url: str = "http://prefect:4200/api"
@@ -37,7 +38,7 @@ class Settings(BaseSettings):
             username=self.postgres_user,
             password=self.postgres_password,
             host=self.db_host,
-            port=5432,
+            port=self.db_port,
             database=self.postgres_db,
         )
 

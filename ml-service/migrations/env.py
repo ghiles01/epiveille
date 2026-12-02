@@ -6,10 +6,10 @@ from alembic import context
 from sqlalchemy import create_engine
 
 from epiveille_ml.core.config import get_settings
-from epiveille_ml.db.base import Base
 
-# Importer ici les modules de modèles pour qu'Alembic les voie :
-# from epiveille_ml.db import models  # noqa: F401
+# Importer les modèles pour qu'Alembic les voie (db/models/__init__.py les liste tous).
+from epiveille_ml.db import models  # noqa: F401
+from epiveille_ml.db.base import Base
 
 config = context.config
 if config.config_file_name is not None:

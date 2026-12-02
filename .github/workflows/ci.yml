@@ -23,11 +23,40 @@ jobs:
   ml-service:
     name: ml-service (ruff, pytest, contrat)
     runs-on: ubuntu-latest
+    # Une base PostgreSQL vide, pour les tests qui enregistrent des données (schéma ml).
+    services:
+      db:
+        image: postgres:17
+        env:
+          POSTGRES_USER: epiveille
+          POSTGRES_PASSWORD: mot-de-passe-de-ci
+          POSTGRES_DB: epiveille
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U epiveille -d epiveille"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DB_HOST: localhost
+      POSTGRES_USER: epiveille
+      POSTGRES_PASSWORD: mot-de-passe-de-ci
+      POSTGRES_DB: epiveille
     defaults:
       run:
         working-directory: ml-service
     steps:
       - uses: actions/checkout@v5
+
+      - name: Préparer la base (même script que le conteneur db)
+        working-directory: .
+        env:
+          PGHOST: localhost
+          PGPASSWORD: mot-de-passe-de-ci
+          DB_READONLY_USER: epiveille_readonly
+          DB_READONLY_PASSWORD: lecture-seule-de-ci
+        run: bash infra/db/init.sh
 
       - uses: actions/setup-python@v6
         with:

@@ -127,18 +127,25 @@ connues à la date de calcul (`as_of`) : aucune information du futur.
 
 ### Table de prévision (`forecast_table.py`)
 
-Une ligne = une région, une semaine, une classe d'âge. **Proposition** de colonnes :
+Une ligne = une région, une semaine t et une classe d'âge. Les variables décrivent ce qu'on sait
+en semaine t ; les cibles sont ce qu'il faudra prédire. Indicateur suivi par défaut :
+`urgences_taux`. Les cibles des dernières semaines sont vides : ce sont les lignes à prédire.
 
 | Colonne | Contenu |
 |---|---|
 | `region_code`, `week`, `age_group` | Identifiants |
-| `urgences_taux_lag1` … `lag4` | Valeur des 1 à 4 semaines précédentes (même chose pour les autres indicateurs) |
-| `week_of_year`, `week_of_season` | Calendrier : semaine de l'année, position dans la saison (1 = semaine 40) |
-| `trend_2w` | Évolution sur deux semaines, en proportion |
-| `school_holiday` | Vrai si la semaine est en vacances scolaires (si le calendrier est ajouté) |
-| `neighbor_epidemic` | Vrai si une région voisine est en phase épidémique |
-| `target_h1`, `target_h2` | À prédire : valeur dans 1 et 2 semaines |
-| `phase` | À prédire : `calm`, `rising`, `peak` ou `falling` (`ml/forecasting/phase.py`) |
+| `season`, `week_of_season` | Saison (`2025-2026`) et position dans la saison (1 = semaine 40) |
+| `week_of_year` | Numéro de la semaine dans l'année |
+| `in_season` | Vrai entre la semaine 40 et la semaine 15 |
+| `atypical_season` | Vrai pour 2020-2021 (quasiment pas de grippe) |
+| `urgences_taux`, `hospit_taux`, `sos_taux` | Valeurs de la semaine t, pour la classe d'âge de la ligne |
+| `sentinelles_inc100` | Valeur Sentinelles de la semaine t (tous âges, la même pour chaque classe d'âge) |
+| `<indicateur>_lag1` … `_lag3` | Valeurs des semaines t-1 à t-3 ; vides si la semaine manque |
+| `trend_2w` | Évolution relative de l'indicateur suivi entre t-2 et t |
+| `neighbors_mean` | Moyenne de l'indicateur suivi dans les régions voisines, semaine t |
+| `target_h1`, `target_h2` | À prédire : l'indicateur suivi en t+1 et t+2 |
+
+Prévus ensuite : vacances scolaires, phase de l'épidémie (lot 3, `ml/forecasting/phase.py`).
 
 ### Profils de saisons (`season_profiles.py`)
 

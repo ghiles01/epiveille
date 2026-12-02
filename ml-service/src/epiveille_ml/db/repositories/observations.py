@@ -70,6 +70,26 @@ def load_observations(session: Session, snapshot_id: int) -> pd.DataFrame:
     return pd.DataFrame(session.execute(query).all(), columns=COLUMNS)
 
 
+def load_known_observations(
+    session: Session, as_of: date, sources: tuple[str, ...] = ("sentinelles", "odisse")
+) -> pd.DataFrame:
+    """Les observations de toutes les sources, telles que connues à la date as_of.
+
+    Pour chaque source : son dernier instantané collecté au plus tard à as_of.
+    Une source jamais collectée à cette date est simplement absente.
+    """
+    import pandas as pd
+
+    tables = []
+    for source in sources:
+        snapshot = latest_snapshot(session, source, as_of=as_of)
+        if snapshot is not None:
+            tables.append(load_observations(session, snapshot.id))
+    if not tables:
+        return pd.DataFrame(columns=COLUMNS)
+    return pd.concat(tables, ignore_index=True)
+
+
 def raw_file(snapshot: Snapshot) -> bytes:
     """Le fichier brut d'un instantané, décompressé."""
     return gzip.decompress(snapshot.raw_gzip)

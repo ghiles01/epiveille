@@ -21,6 +21,8 @@ x-ml-base: &ml-base
     - ./config:/config:ro
     # Contrat de l'API, écrit par : python -m epiveille_ml.api.openapi_export
     - ./contracts:/contracts
+    # Données de référence (régions, voisines…), en lecture seule
+    - ./reference:/reference:ro
   depends_on:
     db:
       condition: service_healthy

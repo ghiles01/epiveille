@@ -125,3 +125,13 @@ class AlertControllerTest {
 Si vous changez une route ou un schéma de ml-service, trois tests vous le rappellent :
 `test_contract.py`, `MlServiceContractTest` et la vérification des types du frontend.
 La marche à suivre est dans `contracts/README.md`.
+
+
+## Tests d'agent-service
+
+    docker compose exec agent-service pytest -q
+    docker compose exec agent-service ruff check .
+    docker compose exec agent-service ruff format .
+
+Les tests n'utilisent ni vrai LLM ni réseau : un faux LLM renvoie des réponses préparées, et un
+faux ml-service (httpx.MockTransport) répond aux outils. Exemple dans `agent-service/tests/`.

@@ -1,0 +1,3 @@
+# Outils de développement (tests et style), en plus de requirements.txt
+pytest>=8
+ruff>=0.6

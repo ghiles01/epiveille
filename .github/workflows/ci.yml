@@ -153,6 +153,34 @@ jobs:
             exit 1
           }
 
+  agent-service:
+    name: agent-service (ruff, pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: agent-service
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: agent-service/requirements*.txt
+
+      - name: Installer les dépendances
+        run: |
+          pip install -r requirements.txt -r requirements-dev.txt
+          pip install --no-deps -e .
+
+      - name: Vérifier le code (ruff)
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Tests (pytest, sans LLM ni réseau)
+        run: pytest
+
   docker-compose:
     name: docker-compose.yml valide
     runs-on: ubuntu-latest

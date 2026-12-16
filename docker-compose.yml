@@ -163,6 +163,36 @@ services:
     networks:
       - sandbox-net
 
+  agent-service:
+    build: ./agent-service
+    container_name: epiveille-agent-service
+    command: >
+      uvicorn epiveille_agents.api.main:app --host 0.0.0.0 --port 8100
+      --reload --reload-dir /app/src
+    environment:
+      TZ: ${TZ}
+      ML_SERVICE_URL: ${ML_SERVICE_URL}
+      AGENT_SERVICE_URL: ${AGENT_SERVICE_URL}
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN}
+      LLM_PROVIDER: ${LLM_PROVIDER}
+      GROQ_API_KEY: ${GROQ_API_KEY}
+      GROQ_MODEL: ${GROQ_MODEL}
+      WATCHFILES_FORCE_POLLING: "true"
+    volumes:
+      - ./agent-service:/app
+    ports:
+      - "127.0.0.1:${AGENT_SERVICE_PORT:-8100}:8100"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8100/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    depends_on:
+      ml-service:
+        condition: service_healthy
+    networks:
+      - internal
+
   backend:
     build: ./backend
     container_name: epiveille-backend

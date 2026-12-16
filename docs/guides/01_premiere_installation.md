@@ -136,3 +136,17 @@ docker compose stop
 Les données sont gardées. Le lendemain, `docker compose up -d` suffit (sans `--build`).
 
 En cas de problème : `02_docker_au_quotidien.md`, section « Problèmes fréquents ».
+
+
+## Agents IA (agent-service)
+
+Le projet compte 10 services, dont `agent-service` (les agents IA). Dans ton `.env`, vérifie ces
+lignes (elles sont dans `.env.example`) :
+
+    AGENT_SERVICE_URL=http://agent-service:8100
+    GROQ_API_KEY=
+
+La clé Groq est gratuite : https://console.groq.com, puis **API Keys** et **Create API Key**.
+Sans clé, tout le site marche ; seul l'assistant répond « clé manquante ».
+
+Vérifie que le service tourne : `docker compose ps agent-service` doit afficher **healthy**.

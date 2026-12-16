@@ -1,23 +1,75 @@
 # agent-service
 
-Squelette du service des agents d'EpiVeille (Python, **LangGraph**). La logique est à coder
-dans T13 puis T14 à T19 : les fonctions non codées renvoient 501 avec « Pas encore codé ».
+Le 10e service d'EpiVeille : la **logique des agents IA**, en Python avec **LangGraph**.
 
-- Appelé **uniquement par le backend** (en-tête `X-Internal-Token`) : le backend vérifie le JWT
-  et le rôle, garde l'historique, puis transmet la question ici.
-- Les agents **ne calculent rien** : leurs outils appellent les routes de ml-service.
+Le médecin pose une question en langage naturel (ou appuie sur « Rapport ») ; les agents
+choisissent les bons calculs, les lancent via ml-service et répondent avec des graphiques et des
+explications. Le ML reste invisible pour le médecin.
 
-| Fichier | Rôle |
+## Où il se place
+
+    Navigateur (React)
+        │  question + JWT
+        ▼
+    backend (Spring Boot)      vérifie le JWT et le rôle, garde l'historique
+        │  POST /chat + X-Internal-Token + rôle
+        ▼
+    agent-service (LangGraph)  comprend la question, choisit les outils
+        │                 │
+        ▼                 ▼
+    ml-service         sandbox
+    (calculs)          (code Python écrit par un agent)
+
+- Appelé **uniquement par le backend** : en-tête `X-Internal-Token` (valeur `INTERNAL_API_TOKEN`
+  du `.env`).
+- Les agents **ne calculent rien** : un outil = une route de ml-service.
+- Réseau `internal` seulement ; le port 8100 n'est ouvert que sur ta machine, pour tester.
+
+## Les fichiers
+
+| Fichier | Rôle | État |
+|---|---|---|
+| `src/epiveille_agents/api/main.py` | routes `GET /health` et `POST /chat` | `/chat` renvoie 501 jusqu'à T13 |
+| `src/epiveille_agents/graph.py` | le graphe LangGraph (qui parle après qui) | à coder (T13) |
+| `src/epiveille_agents/tools.py` | les outils, une fonction par route de ml-service | à coder (T13) |
+| `src/epiveille_agents/llm.py` | choix du modèle de langage (Groq gratuit par défaut) | à coder (T13) |
+| `src/epiveille_agents/config.py` | variables d'environnement | fait |
+| `src/epiveille_agents/errors.py` | `NotImplementedYet` → réponse 501 | fait |
+| `tests/` | tests sans vrai LLM ni réseau | fait |
+
+## Les 8 agents prévus
+
+| Tâche | Agent | Rôle |
+|---|---|---|
+| T13 | socle | graphe, LLM, premiers outils |
+| T14 | Orchestrateur, Données, Analyste | répartir, charger les données, analyser et expliquer |
+| T15 | MLOps | surveiller et réentraîner les modèles (l'admin valide) |
+| T16 | Alerte et bulletin | alertes et bouton « Rapport » |
+| T17 | Vérificateur | recalculer chaque chiffre avant affichage |
+| T18 | Veille | chercher des signaux extérieurs |
+| T19 | Juge | décider si un signal mérite d'entrer dans le modèle |
+
+## Variables du `.env`
+
+    AGENT_SERVICE_URL=http://agent-service:8100
+    LLM_PROVIDER=groq
+    GROQ_API_KEY=            # gratuite sur https://console.groq.com
+    GROQ_MODEL=llama-3.3-70b-versatile
+    INTERNAL_API_TOKEN=...   # le même que pour le backend
+
+Les clés restent dans `.env`, jamais dans Git.
+
+## Commandes
+
+| But | Commande |
 |---|---|
-| `api/main.py` | routes `GET /health` et `POST /chat` (501 pour l'instant) |
-| `graph.py` | le graphe LangGraph (à coder) |
-| `tools.py` | les outils, une fonction par route de ml-service (à coder) |
-| `llm.py` | choix du modèle de langage (à coder) |
-| `config.py` | variables d'environnement |
+| Construire et lancer | `docker compose up -d --build agent-service` |
+| Vérifier qu'il tourne | `docker compose ps agent-service` (doit afficher healthy) |
+| Lire ses messages | `docker compose logs -f agent-service` |
+| Tests | `docker compose exec agent-service pytest -q` |
+| Style | `docker compose exec agent-service ruff check .` puis `ruff format .` |
+| Essayer les routes | http://localhost:8100/docs |
 
-## Lancer
+## Ajouter un outil ou un agent
 
-    docker compose up -d --build agent-service
-    docker compose exec agent-service pytest -q
-
-Documentation interactive : http://localhost:8100/docs
+Voir `docs/guides/13_ajouter_un_agent.md`.

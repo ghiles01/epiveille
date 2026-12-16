@@ -1,6 +1,6 @@
 # Architecture d'EpiVeille
 
-EpiVeille est composée de neuf services Docker, décrits dans `docker-compose.yml`.
+EpiVeille est composée de dix services Docker, décrits dans `docker-compose.yml`.
 Une seule commande les démarre tous : `docker compose up -d`.
 
 ## Les services
@@ -196,3 +196,50 @@ frontend/src/
 ├── features/       une page par dossier
 └── hooks/          useApi
 ```
+
+
+## agent-service : la logique des agents (10e service)
+
+**Pourquoi un service à part, en Python ?**
+
+- LangGraph et LangChain sont des bibliothèques Python, comme tout notre ML.
+- ml-service reste un service de **calcul** : il ne sait pas qui est connecté et n'attend pas un
+  LLM qui met plusieurs secondes à répondre.
+- Spring Boot reste la **porte d'entrée** : JWT, rôles, historique des conversations, alertes.
+
+**Chemin d'une question**
+
+```mermaid
+sequenceDiagram
+    participant N as Navigateur (React)
+    participant B as backend (Spring Boot)
+    participant A as agent-service (LangGraph)
+    participant M as ml-service (FastAPI)
+    participant S as sandbox
+    N->>B: question + JWT
+    B->>B: vérifie le JWT et le rôle, enregistre la question
+    B->>A: POST /chat (question, rôle) + X-Internal-Token
+    A->>M: outils = routes de ml-service
+    A->>S: code Python écrit par un agent (si besoin)
+    A-->>B: réponse + étapes suivies
+    B->>B: enregistre la réponse
+    B-->>N: réponse affichée
+```
+
+**Règles**
+
+| Règle | Pourquoi |
+|---|---|
+| Seul le backend appelle agent-service (en-tête `X-Internal-Token`) | Le contrôle d'accès reste à un seul endroit |
+| Le rôle de l'utilisateur accompagne chaque question | Un USER ne peut pas faire faire à l'agent une action d'ADMIN |
+| Les agents ne calculent rien : leurs outils appellent les routes de ml-service | Mêmes calculs que l'atelier, testés une seule fois |
+| Le code écrit par un agent s'exécute uniquement dans le sandbox | Pas d'accès à Internet ni aux fichiers |
+| Requêtes SQL des agents : compte en lecture seule | Un agent ne peut rien modifier dans la base |
+| Clés des LLM (Groq, Gemini…) uniquement dans `.env` | Jamais dans Git |
+
+agent-service est sur le réseau `internal` uniquement ; son port 8100 n'est ouvert que sur la
+machine locale (`127.0.0.1`), pour les tests.
+
+**Les 8 agents prévus** (tâches T13 à T19) : Orchestrateur, Données, Analyste, MLOps, Veille,
+Juge, Alerte et bulletin, Vérificateur. Boucle d'amélioration : Veille → Juge → l'expert valide
+→ MLOps réentraîne → l'admin met en service.

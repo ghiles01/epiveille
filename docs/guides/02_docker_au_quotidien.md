@@ -103,3 +103,17 @@ incohérent, ou après un changement de mot de passe de la base dans `.env`.
 | Erreur 502 dans l'interface | ml-service ne répond pas | `docker compose logs --tail 80 ml-service` |
 | Erreur 501 dans l'interface | Fonctionnalité pas encore codée | Normal : le message indique le lot concerné |
 | Plus de place sur le disque | Vieilles images Docker | `docker system prune` (supprime ce qui n'est plus utilisé, garde les volumes) |
+
+
+## agent-service au quotidien
+
+| But | Commande |
+|---|---|
+| Voir s'il tourne | `docker compose ps agent-service` |
+| Lire ses messages | `docker compose logs -f agent-service` |
+| Le reconstruire après un changement de `requirements.txt` | `docker compose up -d --build agent-service` |
+| Le redémarrer | `docker compose restart agent-service` |
+| Tester ses routes | http://localhost:8100/docs |
+
+Le code est monté dans le conteneur : une modification d'un fichier `.py` recharge le service
+tout seul.

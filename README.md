@@ -77,3 +77,24 @@ Après une modification de l'API de ml-service, régénérer les contrats : voir
 - Architecture : `docs/architecture.md`
 - Les données : `docs/data_dictionary.md`
 - Contrats des API : `contracts/README.md`
+
+
+## agent-service : les agents IA
+
+Depuis décembre 2026, EpiVeille compte **10 services**. Le 10e, `agent-service`, contient la
+logique des agents IA, en Python avec **LangGraph**.
+
+| Service | Techno | Rôle | Port sur ta machine |
+|---|---|---|---|
+| agent-service | FastAPI + LangGraph (Python) | Agents IA : comprend la question du médecin, appelle les outils (routes de ml-service), répond avec graphiques et explications | 8100 (`/docs` pour tester) |
+
+Chemin d'une question : navigateur → React → Spring Boot (JWT, rôle, historique) →
+**agent-service** (LangGraph) → ml-service (calculs) et sandbox (code Python).
+
+Après un `git pull` qui ajoute ce service, ajoute dans ton `.env` :
+
+    AGENT_SERVICE_URL=http://agent-service:8100
+    GROQ_API_KEY=ta-cle-gratuite-de-console.groq.com
+
+puis `docker compose up -d --build`. Détails : `agent-service/README.md` et
+`docs/guides/13_ajouter_un_agent.md`.

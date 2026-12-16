@@ -22,3 +22,4 @@ Voir aussi : `CONTRIBUTING.md` (règles de l'équipe), `docs/architecture.md` (v
 
 Les commandes sont écrites pour l'invite de commandes Windows (`cmd`). Elles marchent aussi
 sous macOS et Linux, sauf mention contraire. Lancez-les depuis le dossier du projet.
+- [13. Ajouter un agent ou un outil](13_ajouter_un_agent.md)

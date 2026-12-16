@@ -141,3 +141,19 @@ git pull
 
 Dans une **issue** GitHub, avec le libellé du lot : la réponse reste visible pour toute l'équipe.
 Pour un blocage urgent, prévenez aussi le responsable du lot concerné.
+
+
+## Travailler sur les agents (agent-service)
+
+- Les agents sont dans `agent-service/` (Python, LangGraph), pas dans le backend Java. Le
+  backend (`backend/.../agent/`) ne fait que relayer la question avec l'utilisateur et son rôle.
+- Une tâche d'agent = une branche `lot6/<sujet>` et une PR, comme le reste.
+- Avant la PR : `docker compose exec agent-service pytest -q` et
+  `docker compose exec agent-service ruff check .` doivent passer.
+- Les tests n'appellent jamais un vrai LLM ni le réseau : faux LLM et faux ml-service
+  (voir `agent-service/tests/`).
+- Les clés des LLM restent dans `.env`. Une clé poussée par erreur sur GitHub doit être
+  supprimée et recréée tout de suite sur le site du fournisseur.
+- La CI compte maintenant **5 jobs**, dont « agent-service (ruff, pytest) » : tous doivent être
+  verts avant la fusion.
+- Guide pas à pas : `docs/guides/13_ajouter_un_agent.md`.

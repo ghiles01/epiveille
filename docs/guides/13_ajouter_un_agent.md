@@ -22,25 +22,8 @@ Ce guide explique comment ajouter un **outil** (ce qu'un agent sait faire) puis 
 
 ## Ajouter un outil
 
-Un outil appelle **une route de ml-service qui existe déjà**. Si la route n'existe pas, il faut
-d'abord la créer dans ml-service (guide « ajouter une route »).
-
-1. Dans `agent-service/src/epiveille_agents/tools.py`, écris une fonction décorée par `@tool` :
-
-   ```python
-   @tool
-   def lister_algorithmes(famille: str | None = None) -> Any:
-       """Liste les algorithmes disponibles (nom, famille, description).
-       Famille possible : supervised, forecasting, clustering, rules, anomalies."""
-       return appeler(client, "GET", "/algorithms", params={"family": famille} if famille else None)
-   ```
-
-   La **docstring est lue par le LLM** : écris clairement ce que fait l'outil et ce que veulent
-   dire ses paramètres. C'est elle qui lui fait choisir le bon outil.
-2. Ajoute l'outil à la liste renvoyée par `build_tools()`.
-3. Une route qui répond 501 (« pas encore codé ») doit donner au LLM un message clair, pas une
-   erreur : il pourra le dire honnêtement au médecin.
-4. Écris un test dans `agent-service/tests/` avec un faux ml-service (`httpx.MockTransport`).
+Un outil = une route de ml-service que le LLM peut appeler. Tout est expliqué dans le
+**guide 08 · Ajouter un outil à l'agent** (forme d'un outil, garde-fous, tests).
 
 ## Ajouter un agent
 

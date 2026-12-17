@@ -9,6 +9,9 @@ WORKDIR /app
 # 1. Les dépendances d'abord : cette étape est gardée en cache
 #    tant que les fichiers requirements ne changent pas.
 #    requirements-dev.txt : pytest et ruff, pour lancer les tests dans le conteneur.
+# LightGBM a besoin de la bibliotheque OpenMP (libgomp), absente de l'image slim.
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
 COPY requirements.txt requirements-dev.txt ./
 RUN pip install -r requirements.txt -r requirements-dev.txt
 

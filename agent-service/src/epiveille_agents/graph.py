@@ -5,9 +5,35 @@
 Les tâches suivantes ajoutent l'orchestrateur et les agents spécialisés.
 """
 
-from epiveille_agents.errors import NotImplementedYet
+"""Le graphe LangGraph des agents. (T13)"""
+
+from langgraph.checkpoint.memory import MemorySaver
+from langgraph.graph import START, MessagesState, StateGraph
+from langgraph.prebuilt import ToolNode, tools_condition
+
+CONSIGNES = (
+    "Tu es l'assistant d'EpiVeille, pour des médecins. Réponds en français, simplement. "
+    "N'invente jamais un chiffre : chaque chiffre vient d'un outil. Si un outil répond "
+    "« indisponible », dis-le honnêtement."
+)
 
 
-def build_graph(llm, tools):
-    """Assemble le graphe des agents."""
-    raise NotImplementedYet("Graphe des agents", "T13")
+class State(MessagesState):
+    role: str
+
+
+def build_graph(llm, tools, checkpointer=None):
+    """agent --(veut un outil)--> outils --> agent --(a fini)--> fin"""
+    llm_with_tools = llm.bind_tools(tools)
+
+    def agent(state: State) -> dict:
+        messages = [("system", CONSIGNES + f" Rôle de l'utilisateur : {state['role']}.")]
+        return {"messages": [llm_with_tools.invoke(messages + state["messages"])]}
+
+    graph = StateGraph(State)
+    graph.add_node("agent", agent)
+    graph.add_node("tools", ToolNode(tools))
+    graph.add_edge(START, "agent")
+    graph.add_conditional_edges("agent", tools_condition)  # outil demandé -> tools, sinon fin
+    graph.add_edge("tools", "agent")
+    return graph.compile(checkpointer=checkpointer or MemorySaver())

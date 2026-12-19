@@ -1,0 +1,33 @@
+{
+  // EpiVeille dans GitHub Codespaces : les 10 services tournent avec Docker Compose,
+  // et le site est accessible par un lien public pendant les démos.
+  // Guide : .devcontainer/README.md
+  "name": "EpiVeille",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  // Machine à 4 cœurs et 16 Go : nécessaire pour les 10 services.
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "16gb",
+    "storage": "32gb"
+  },
+  "forwardPorts": [3000, 5000, 4200, 8025],
+  "portsAttributes": {
+    "3000": { "label": "EpiVeille (site)", "onAutoForward": "notify" },
+    "5000": { "label": "MLflow", "onAutoForward": "silent" },
+    "4200": { "label": "Prefect", "onAutoForward": "silent" },
+    "8025": { "label": "Mailpit", "onAutoForward": "silent" }
+  },
+  // À la création : prépare le fichier .env (mots de passe aléatoires).
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  // À chaque démarrage : lance les 10 services.
+  "postStartCommand": "docker compose up -d",
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-azuretools.vscode-docker", "ms-python.python"]
+    }
+  }
+}

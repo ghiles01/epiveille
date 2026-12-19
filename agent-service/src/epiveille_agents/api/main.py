@@ -4,16 +4,22 @@ Seul le backend l'appelle (jeton interne) : il a déjà vérifié le JWT et le r
 et il garde l'historique des conversations.
 """
 
+from functools import lru_cache
 from typing import Annotated, Literal
 
+import httpx
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
+from langchain_core.messages import HumanMessage
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
 from epiveille_agents import __version__
 from epiveille_agents.config import Settings, get_settings
 from epiveille_agents.errors import NotImplementedYet
+from epiveille_agents.graph import build_graph
+from epiveille_agents.llm import build_llm
+from epiveille_agents.tools import build_tools
 
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 
@@ -61,6 +67,14 @@ def check_internal_token(
         raise HTTPException(status_code=401, detail="Jeton interne absent ou invalide.")
 
 
+@lru_cache
+def get_graph():
+    """Le graphe des agents, construit une seule fois : sa mémoire dure tant que le service tourne."""
+    settings = get_settings()
+    ml = httpx.Client(base_url=settings.ml_service_url, timeout=settings.http_timeout)
+    return build_graph(build_llm(settings), build_tools(ml))
+
+
 @app.get("/health", tags=["santé"])
 def health() -> dict[str, str]:
     """Indique que le service répond."""
@@ -76,4 +90,21 @@ def health() -> dict[str, str]:
 )
 def chat(body: ChatIn, settings: SettingsDep) -> ChatOut:
     """Répond à une question en langage naturel, en appelant les outils nécessaires."""
-    raise NotImplementedYet("Réponse de l'agent (LLM + graphe + outils)", "T13")
+    result = get_graph().invoke(
+        {"messages": [HumanMessage(body.question)], "role": body.role},
+        config={
+            # Même conversationId = même conversation : le graphe retrouve les messages passés.
+            "configurable": {"thread_id": body.conversation_id},
+            # Garde-fou : pas plus de max_steps allers-retours agent -> outil.
+            "recursion_limit": 2 * settings.max_steps + 1,
+        },
+    )
+    messages = result["messages"]
+    # Seulement les étapes de cette question (la mémoire contient aussi les précédentes).
+    start = max(i for i, message in enumerate(messages) if isinstance(message, HumanMessage))
+    steps = [
+        Step(tool=call["name"], arguments=call["args"])
+        for message in messages[start:]
+        for call in getattr(message, "tool_calls", [])
+    ]
+    return ChatOut(conversation_id=body.conversation_id, answer=messages[-1].content, steps=steps)

@@ -19,6 +19,8 @@ alembic>=1.13
 numpy>=2.0
 pandas>=2.2
 scikit-learn>=1.5
+# Modèle de prévision par quantiles (T2)
+lightgbm>=4.5
 
 # Client MLflow léger (le serveur MLflow tourne dans son propre conteneur)
 mlflow-skinny>=3,<4

@@ -18,6 +18,7 @@ alembic>=1.13
 # Calcul
 numpy>=2.0
 pandas>=2.2
+openpyxl>=3.1.5
 scikit-learn>=1.5
 # Modèle de prévision par quantiles (T2)
 lightgbm>=4.5

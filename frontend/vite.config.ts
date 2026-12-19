@@ -8,6 +8,8 @@ export default defineConfig({
     host: true,
     port: 5173,
     strictPort: true,
+    // Codespaces : le site est ouvert depuis une adresse *.app.github.dev
+    allowedHosts: ['.app.github.dev'],
     watch: {
       usePolling: true,
     },

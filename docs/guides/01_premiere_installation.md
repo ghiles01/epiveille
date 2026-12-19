@@ -150,3 +150,14 @@ La clé Groq est gratuite : https://console.groq.com, puis **API Keys** et **Cre
 Sans clé, tout le site marche ; seul l'assistant répond « clé manquante ».
 
 Vérifie que le service tourne : `docker compose ps agent-service` doit afficher **healthy**.
+
+
+## Sans installer Docker : GitHub Codespaces
+
+Si votre PC est trop lent ou manque de place, lancez tout le projet dans le cloud de GitHub,
+gratuitement (compte étudiant) : bouton vert **Code**, onglet **Codespaces**, **New with options**,
+machine **4-core**. Les 10 services démarrent tout seuls ; le site peut être ouvert par un lien
+public pendant les démos.
+
+Mode d'emploi complet : [`.devcontainer/README.md`](../../.devcontainer/README.md)
+(premier démarrage, chargement des données, mot de passe, lien public, arrêt).

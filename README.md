@@ -98,3 +98,14 @@ Après un `git pull` qui ajoute ce service, ajoute dans ton `.env` :
 
 puis `docker compose up -d --build`. Détails : `agent-service/README.md` et
 `docs/guides/13_ajouter_un_agent.md`.
+
+
+## Sans installer Docker : GitHub Codespaces
+
+Si votre PC est trop lent ou manque de place, lancez tout le projet dans le cloud de GitHub,
+gratuitement (compte étudiant) : bouton vert **Code**, onglet **Codespaces**, **New with options**,
+machine **4-core**. Les 10 services démarrent tout seuls ; le site peut être ouvert par un lien
+public pendant les démos.
+
+Mode d'emploi complet : [`.devcontainer/README.md`](.devcontainer/README.md)
+(premier démarrage, chargement des données, mot de passe, lien public, arrêt).

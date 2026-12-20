@@ -4,6 +4,7 @@ from datetime import date
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 from epiveille_ml.data.connectors.sentinelles import parse
 from epiveille_ml.data.loader import read_table
@@ -72,3 +73,41 @@ def test_sentinelles_types():
 
     assert types["value"] == "number"
     assert types["indicator"] == "category"
+
+
+@pytest.mark.parametrize(
+    ("values", "expected"),
+    [
+        (["2026-02-30", "2026-03-01"], "text"),
+        ([1, "absent", 3], "text"),
+        ([" YES ", "Non", "true", "FALSE", None], "boolean"),
+        (pd.Categorical([1, 2, 1]), "category"),
+        ([0, 1, 0], "number"),
+    ],
+    ids=["invalid-date", "mixed", "boolean-aliases", "numeric-category", "binary-numbers"],
+)
+def test_ambiguous_values(values, expected):
+    """Distingue les types déclarés, les valeurs mixtes et les booléens textuels."""
+    df = pd.DataFrame({"variable": values})
+    assert detect_types(df) == {"variable": expected}
+
+
+@pytest.mark.parametrize(
+    ("values", "expected"),
+    [
+        (list("abcdefgabc"), "category"),
+        (list("abcdefghab"), "text"),
+        (["a" * 30, "b" * 30] * 2, "category"),
+        (["a" * 31, "b" * 31] * 2, "text"),
+    ],
+    ids=["70-percent", "80-percent", "30-characters", "31-characters"],
+)
+def test_category_thresholds(values, expected):
+    """Applique les seuils inclusifs sur les seules valeurs renseignées."""
+    df = pd.DataFrame({"variable": [*values, None, None]})
+    assert detect_types(df) == {"variable": expected}
+
+
+def test_headers_without_observations():
+    """Attribue le type texte aux colonnes sans observations."""
+    assert detect_types(pd.DataFrame(columns=["A", "B"])) == {"A": "text", "B": "text"}

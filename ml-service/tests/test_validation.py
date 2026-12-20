@@ -111,3 +111,50 @@ def test_multiple_errors(odisse_df):
         ("region_code", 1),
         ("age_group", 2),
     }
+
+
+@pytest.mark.parametrize(
+    ("column", "value"),
+    [
+        ("indicator", "urgences_taux"),
+        ("age_group", "5-14"),
+        ("week", "2026-S1"),
+        ("value", float("inf")),
+        ("value", float("nan")),
+        ("region_code", None),
+    ],
+    ids=["foreign-indicator", "age-group", "week-format", "infinite", "missing-rate", "no-region"],
+)
+def test_invalid_sentinelles_field(sentinelles_df, column, value):
+    """Chaque anomalie isolée doit être attribuée à la bonne colonne."""
+    sentinelles_df.loc[0, column] = value
+    with pytest.raises(DataValidationError) as error:
+        validate(sentinelles_df, "sentinelles")
+
+    cause = error.value.__cause__
+    assert isinstance(cause, pa.errors.SchemaErrors)
+    assert column in cause.failure_cases["column"].tolist()
+
+
+@pytest.mark.parametrize(
+    ("column", "value"),
+    [("indicator", "sentinelles_inc100"), ("age_group", "inconnu")],
+)
+def test_invalid_odisse_field(odisse_df, column, value):
+    """Refuse un indicateur réservé à Sentinelles ou une classe d'âge inconnue."""
+    odisse_df.loc[0, column] = value
+    with pytest.raises(DataValidationError, match=column):
+        validate(odisse_df, "odisse")
+
+
+def test_odisse_accepts_school_age_group(odisse_df):
+    """Accepte la classe 5-14 ans prévue par le connecteur mais absente de l'extrait filtré."""
+    odisse_df.loc[0, "age_group"] = "5-14"
+    assert validate(odisse_df, "odisse").loc[0, "age_group"] == "5-14"
+
+
+def test_upload_preserves_duplicate_rows():
+    """Laisse les lignes identiques disponibles pour le profil et le prétraitement."""
+    df = pd.DataFrame({"Age": [25, 25], "Ville": ["Lyon", "Lyon"]})
+    expected = df.copy()
+    pd.testing.assert_frame_equal(validate(df, "upload"), expected)

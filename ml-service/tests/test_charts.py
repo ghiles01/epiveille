@@ -216,3 +216,59 @@ def test_chart_json_and_input(kind):
     assert result["data"]
     assert json.loads(json.dumps(result, allow_nan=False)) == result
     pd.testing.assert_frame_equal(df, original)
+
+
+def test_histogram_sentinelles(sentinelles_df):
+    """Couvre les huit taux sans dépendre du nombre de classes choisi par NumPy."""
+    bins = chart_data(sentinelles_df, "histogram", "value")["data"]
+    assert bins[0]["lower"] == 108
+    assert bins[-1]["upper"] == 762
+    assert sum(item["count"] for item in bins) == 8
+
+
+def test_boxplot_sentinelles(sentinelles_df):
+    """Distingue la moustache supérieure du pic d'incidence à 762."""
+    box = chart_data(sentinelles_df, "boxplot", "value")["data"]
+    assert box["q1"] == 116.5
+    assert box["median"] == 144.5
+    assert box["q3"] == 356
+    assert box["upperWhisker"] == 650
+    assert box["outliers"] == [762]
+
+
+def test_scatter_sentinelles_raw():
+    """Compare les deux mesures brutes et exclut la ligne sans incidence."""
+    raw = pd.read_csv(DATA / "sentinelles_extrait.csv", comment="#", encoding="iso-8859-1")
+    points = chart_data(raw, "scatter", "inc", "inc100")["data"]
+    assert len(points) == 8
+    assert {"x": 6805, "y": 120} in points
+    assert {"x": 61000, "y": 762} in points
+
+
+def test_bar_sentinelles(sentinelles_df):
+    """Compte les observations par région en conservant les codes textuels."""
+    bars = chart_data(sentinelles_df, "bar", "region_code")["data"]
+    assert len(bars) == 5
+    assert sum(bar["count"] for bar in bars) == 8
+    assert {"label": "84", "count": 3, "percentage": 37.5} in bars
+
+
+def test_timeseries_odisse(odisse_df):
+    """Trie les semaines pour une région et une classe d'âge fixes."""
+    all_ages = odisse_df["sursaud_cl_age_gene"] == "Tous âges"
+    rows = odisse_df[(odisse_df["region"] == "84") & all_ages]
+    assert chart_data(rows, "timeseries", "semaine", PASSAGES)["data"] == [
+        {"x": "2026-S46", "y": 640.0},
+        {"x": "2026-S47", "y": 820.5},
+    ]
+
+
+def test_map_odisse(odisse_df):
+    """Conserve le zéro initial du code de la Guadeloupe dans l'export brut."""
+    all_ages = odisse_df["sursaud_cl_age_gene"] == "Tous âges"
+    mask = (odisse_df["semaine"] == "2026-S47") & all_ages
+    points = chart_data(odisse_df[mask], "map", "region", PASSAGES)["data"]
+    assert len(points) == 2
+    assert {p["regionCode"]: p["value"] for p in points} == pytest.approx(
+        {"01": 217.50951604, "84": 820.5}
+    )

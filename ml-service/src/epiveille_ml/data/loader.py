@@ -40,10 +40,20 @@ def read_table(path: str, sep: str | None = None, encoding: str | None = None) -
         elif prefix.startswith(codecs.BOM_UTF8):
             encoding = "utf-8-sig"
 
-    if encoding is not None:
-        return pd.read_csv(path, sep=sep, encoding=encoding, engine="python")
-
+    # Première passe : repérer les codes avant que pandas supprime les zéros initiaux.
+    csv_encoding = encoding or "utf-8"
     try:
-        return pd.read_csv(path, sep=sep, encoding="utf-8", engine="python")
+        raw = pd.read_csv(path, sep=sep, encoding=csv_encoding, engine="python", dtype=str)
     except UnicodeDecodeError:
-        return pd.read_csv(path, sep=sep, encoding="cp1252", engine="python")
+        if encoding is not None:
+            raise
+        csv_encoding = "cp1252"
+        raw = pd.read_csv(path, sep=sep, encoding=csv_encoding, engine="python", dtype=str)
+
+    text_columns = {
+        col: str for col in raw if raw[col].str.strip().str.fullmatch(r"0\d+", na=False).any()
+    }
+    del raw
+
+    # Seconde passe : laisser pandas déduire les types des autres colonnes.
+    return pd.read_csv(path, sep=sep, encoding=csv_encoding, engine="python", dtype=text_columns)

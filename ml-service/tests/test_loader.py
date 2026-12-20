@@ -98,3 +98,26 @@ def test_read_xlsx(tmp_path: Path):
     df = read_table(str(path))
 
     pd.testing.assert_frame_equal(df, expected)
+
+
+def test_read_csv_preserves_codes(tmp_path: Path):
+    """Vérifie qu'un zéro initial en fin de fichier préserve toute la colonne de codes."""
+    path = tmp_path / "codes.csv"
+    path.write_text("Code;Age;Vacciné\n11;0;True\n;25;False\n003;30;True", encoding="cp1252")
+
+    df = read_table(str(path))
+
+    assert df["Code"].dropna().tolist() == ["11", "003"]
+    assert df["Code"].isna().sum() == 1
+    assert df["Age"].tolist() == [0, 25, 30]
+    assert pd.api.types.is_bool_dtype(df["Vacciné"])
+
+
+def test_read_odisse_preserves_regions():
+    """Conserve les codes régionaux de l'extrait Odissé et les taux numériques."""
+    path = Path(__file__).parent / "data" / "odisse_extrait.csv"
+
+    df = read_table(str(path))
+
+    assert df["region"].unique().tolist() == ["01", "02", "03", "06", "11", "84", "94"]
+    assert pd.api.types.is_numeric_dtype(df["taux_passages_grippe_sau"])

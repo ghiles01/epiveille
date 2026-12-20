@@ -10,6 +10,14 @@ from pandas.api.types import (
 )
 
 COLUMN_TYPES = ("number", "category", "date", "text", "boolean")
+BOOLEAN_VALUES = {
+    "true": True,
+    "oui": True,
+    "yes": True,
+    "false": False,
+    "non": False,
+    "no": False,
+}
 
 
 def detect_types(df: pd.DataFrame) -> dict[str, str]:
@@ -44,7 +52,7 @@ def detect_types(df: pd.DataFrame) -> dict[str, str]:
             values = series.astype(str).str.strip()
 
             # Booléens représentés sous forme de texte
-            if values.str.lower().isin(["true", "false", "oui", "non", "yes", "no"]).all():
+            if values.str.lower().isin(BOOLEAN_VALUES.keys()).all():
                 column_types[column] = "boolean"
 
             # Préserver les identifiants contenant des zéros initiaux

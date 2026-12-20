@@ -31,14 +31,22 @@ class Recipe:
 
     def fit(self, df: pd.DataFrame) -> Recipe:
         """Apprend chaque étape, dans l'ordre, sur les données d'entraînement."""
+        self.fit_resample(df)
+        return self
+
+    def fit_resample(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Apprend la recette et renvoie le tableau d'entraînement, équilibrage compris."""
         self._fitted = []
         current = df
         for step in self.steps:
             instance = registry.create("preprocessing", step.key, **step.params)
-            instance.fit(current)
-            current = instance.transform(current)
+            if hasattr(instance, "fit_resample"):
+                current = instance.fit_resample(current)
+            else:
+                instance.fit(current)
+                current = instance.transform(current)
             self._fitted.append(instance)
-        return self
+        return current
 
     def transform(self, df: pd.DataFrame) -> pd.DataFrame:
         """Applique les étapes déjà apprises."""

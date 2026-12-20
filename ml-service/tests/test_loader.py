@@ -9,6 +9,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
+from epiveille_ml.core.errors import DataValidationError
 from epiveille_ml.data.loader import read_table
 
 
@@ -121,3 +122,64 @@ def test_read_odisse_preserves_regions():
 
     assert df["region"].unique().tolist() == ["01", "02", "03", "06", "11", "84", "94"]
     assert pd.api.types.is_numeric_dtype(df["taux_passages_grippe_sau"])
+
+
+def test_read_csv_single_column(tmp_path: Path):
+    """Ne confond pas une lettre de l'en-tête avec un séparateur."""
+    path = tmp_path / "ages.csv"
+    path.write_text("Age\n25\n30\n45\n50", encoding="utf-8")
+
+    df = read_table(str(path))
+
+    assert df.to_dict("list") == {"Age": [25, 30, 45, 50]}
+
+
+def test_read_xlsx_preserves_leading_zeros(tmp_path: Path):
+    """Préserve les codes Excel stockés en texte et le type numérique des âges."""
+    path = tmp_path / "codes.xlsx"
+    expected = pd.DataFrame({"Code": ["11", None, "001", "084"], "Age": [25, 30, 45, 50]})
+    expected.to_excel(path, index=False, engine="openpyxl")
+
+    df = read_table(str(path))
+
+    assert df["Code"].dropna().tolist() == ["11", "001", "084"]
+    assert df["Code"].isna().sum() == 1
+    assert pd.api.types.is_integer_dtype(df["Age"])
+    assert df["Age"].tolist() == [25, 30, 45, 50]
+
+
+def test_read_csv_duplicate_headers(tmp_path: Path):
+    """Refuse les en-têtes identiques avant le renommage automatique par pandas."""
+    path = tmp_path / "doublons.csv"
+    path.write_text('Age;"Age";Ville\n25;30;Lyon', encoding="utf-8")
+
+    with pytest.raises(DataValidationError, match="colonnes dupliquées"):
+        read_table(str(path))
+
+
+def test_read_xlsx_duplicate_headers(tmp_path: Path):
+    """Applique au premier onglet Excel la même règle que pour un CSV."""
+    path = tmp_path / "doublons.xlsx"
+    df = pd.DataFrame([[25, 30, "Lyon"]], columns=["Age", "Age", "Ville"])
+    df.to_excel(path, index=False, engine="openpyxl")
+
+    with pytest.raises(DataValidationError, match="colonnes dupliquées"):
+        read_table(str(path))
+
+
+def test_read_empty_csv(tmp_path: Path):
+    """Signale un fichier sans en-tête ni observations."""
+    path = tmp_path / "vide.csv"
+    path.write_bytes(b"")
+
+    with pytest.raises(DataValidationError, match="vide"):
+        read_table(str(path))
+
+
+def test_read_invalid_xlsx(tmp_path: Path):
+    """Signale un classeur illisible avec une erreur de validation."""
+    path = tmp_path / "invalide.xlsx"
+    path.write_bytes(b"Faux classeur Excel")
+
+    with pytest.raises(DataValidationError, match="Excel"):
+        read_table(str(path))

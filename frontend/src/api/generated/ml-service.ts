@@ -323,6 +323,62 @@ export interface components {
             file: string;
         };
         /**
+         * CategoricalStatisticsOut
+         * @description Modes et fréquences d'une colonne catégorielle ou booléenne.
+         */
+        CategoricalStatisticsOut: {
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "category" | "boolean";
+            /** Count */
+            count: number;
+            /** Mode */
+            mode: string[];
+            /** Frequencies */
+            frequencies: components["schemas"]["FrequencyOut"][];
+        };
+        /**
+         * ColumnProfileOut
+         * @description Type et qualité des valeurs d'une colonne.
+         */
+        ColumnProfileOut: {
+            /** Name */
+            name: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "number" | "category" | "boolean" | "date" | "text";
+            /** Missingcount */
+            missingCount: number;
+            /** Missingpercentage */
+            missingPercentage: number;
+            /** Uniquecount */
+            uniqueCount: number;
+            /** Duplicatecount */
+            duplicateCount: number;
+        };
+        /**
+         * DatasetProfileOut
+         * @description Dimensions et qualité du tableau, avec le détail par colonne.
+         */
+        DatasetProfileOut: {
+            /** Rowcount */
+            rowCount: number;
+            /** Columncount */
+            columnCount: number;
+            /** Missingcount */
+            missingCount: number;
+            /** Missingpercentage */
+            missingPercentage: number;
+            /** Duplicaterows */
+            duplicateRows: number;
+            /** Columns */
+            columns: components["schemas"]["ColumnProfileOut"][];
+        };
+        /**
          * DatasetSummaryOut
          * @description Résumé d'un jeu de données pour le catalogue.
          */
@@ -370,6 +426,18 @@ export interface components {
             /** Importance */
             importance: number;
         };
+        /**
+         * FrequencyOut
+         * @description Effectif et pourcentage parmi les observations renseignées.
+         */
+        FrequencyOut: {
+            /** Value */
+            value: string;
+            /** Count */
+            count: number;
+            /** Percentage */
+            percentage: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -381,6 +449,33 @@ export interface components {
             jobId: string;
             /** Status */
             status: string;
+        };
+        /**
+         * NumericStatisticsOut
+         * @description Statistiques numériques, avec null pour les mesures indéfinies.
+         */
+        NumericStatisticsOut: {
+            /**
+             * Type
+             * @constant
+             */
+            type: "number";
+            /** Count */
+            count: number;
+            /** Mean */
+            mean: number | null;
+            /** Median */
+            median: number | null;
+            /** Q1 */
+            q1: number | null;
+            /** Q3 */
+            q3: number | null;
+            /** Min */
+            min: number | null;
+            /** Max */
+            max: number | null;
+            /** Std */
+            std: number | null;
         };
         /** ParamOut */
         ParamOut: {
@@ -403,6 +498,19 @@ export interface components {
             choices: string[];
             /** Help */
             help: string;
+        };
+        /**
+         * ProfileOut
+         * @description Résultats de l'exploration d'une version du jeu de données.
+         */
+        ProfileOut: {
+            profile: components["schemas"]["DatasetProfileOut"];
+            /** Statistics */
+            statistics: {
+                [key: string]: components["schemas"]["NumericStatisticsOut"] | components["schemas"]["CategoricalStatisticsOut"];
+            };
+            /** Warnings */
+            warnings: components["schemas"]["WarningOut"][];
         };
         /** TrainingRequest */
         TrainingRequest: {
@@ -492,6 +600,25 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /**
+         * WarningOut
+         * @description Avertissement de qualité indépendant du choix d'une cible.
+         */
+        WarningOut: {
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "constant" | "highMissing" | "duplicate";
+            /** Column */
+            column: string;
+            /** Message */
+            message: string;
+            /** Percentage */
+            percentage?: number | null;
+            /** Duplicateof */
+            duplicateOf?: string | null;
         };
     };
     responses: never;
@@ -584,9 +711,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["ProfileOut"];
                 };
             };
             /** @description Validation Error */

@@ -144,9 +144,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Profile Datasets  Dataset Id  Versions  Version  Profile Get"
+                  "$ref": "#/components/schemas/ProfileOut"
                 }
               }
             }
@@ -744,6 +742,133 @@
         ],
         "title": "Body_upload_datasets_post"
       },
+      "CategoricalStatisticsOut": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "category",
+              "boolean"
+            ],
+            "title": "Type"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "mode": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Mode"
+          },
+          "frequencies": {
+            "items": {
+              "$ref": "#/components/schemas/FrequencyOut"
+            },
+            "type": "array",
+            "title": "Frequencies"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "count",
+          "mode",
+          "frequencies"
+        ],
+        "title": "CategoricalStatisticsOut",
+        "description": "Modes et fréquences d'une colonne catégorielle ou booléenne."
+      },
+      "ColumnProfileOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "number",
+              "category",
+              "boolean",
+              "date",
+              "text"
+            ],
+            "title": "Type"
+          },
+          "missingCount": {
+            "type": "integer",
+            "title": "Missingcount"
+          },
+          "missingPercentage": {
+            "type": "number",
+            "title": "Missingpercentage"
+          },
+          "uniqueCount": {
+            "type": "integer",
+            "title": "Uniquecount"
+          },
+          "duplicateCount": {
+            "type": "integer",
+            "title": "Duplicatecount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "missingCount",
+          "missingPercentage",
+          "uniqueCount",
+          "duplicateCount"
+        ],
+        "title": "ColumnProfileOut",
+        "description": "Type et qualité des valeurs d'une colonne."
+      },
+      "DatasetProfileOut": {
+        "properties": {
+          "rowCount": {
+            "type": "integer",
+            "title": "Rowcount"
+          },
+          "columnCount": {
+            "type": "integer",
+            "title": "Columncount"
+          },
+          "missingCount": {
+            "type": "integer",
+            "title": "Missingcount"
+          },
+          "missingPercentage": {
+            "type": "number",
+            "title": "Missingpercentage"
+          },
+          "duplicateRows": {
+            "type": "integer",
+            "title": "Duplicaterows"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/ColumnProfileOut"
+            },
+            "type": "array",
+            "title": "Columns"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rowCount",
+          "columnCount",
+          "missingCount",
+          "missingPercentage",
+          "duplicateRows",
+          "columns"
+        ],
+        "title": "DatasetProfileOut",
+        "description": "Dimensions et qualité du tableau, avec le détail par colonne."
+      },
       "DatasetSummaryOut": {
         "properties": {
           "id": {
@@ -852,6 +977,30 @@
         ],
         "title": "FeatureImportanceOut"
       },
+      "FrequencyOut": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "percentage": {
+            "type": "number",
+            "title": "Percentage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "count",
+          "percentage"
+        ],
+        "title": "FrequencyOut",
+        "description": "Effectif et pourcentage parmi les observations renseignées."
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -882,6 +1031,110 @@
           "status"
         ],
         "title": "JobOut"
+      },
+      "NumericStatisticsOut": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "number",
+            "title": "Type"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "mean": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean"
+          },
+          "median": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median"
+          },
+          "q1": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Q1"
+          },
+          "q3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Q3"
+          },
+          "min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min"
+          },
+          "max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max"
+          },
+          "std": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Std"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "count",
+          "mean",
+          "median",
+          "q1",
+          "q3",
+          "min",
+          "max",
+          "std"
+        ],
+        "title": "NumericStatisticsOut",
+        "description": "Statistiques numériques, avec null pour les mesures indéfinies."
       },
       "ParamOut": {
         "properties": {
@@ -953,6 +1206,42 @@
           "help"
         ],
         "title": "ParamOut"
+      },
+      "ProfileOut": {
+        "properties": {
+          "profile": {
+            "$ref": "#/components/schemas/DatasetProfileOut"
+          },
+          "statistics": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/NumericStatisticsOut"
+                },
+                {
+                  "$ref": "#/components/schemas/CategoricalStatisticsOut"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Statistics"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/WarningOut"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "profile",
+          "statistics",
+          "warnings"
+        ],
+        "title": "ProfileOut",
+        "description": "Résultats de l'exploration d'une version du jeu de données."
       },
       "TrainingRequest": {
         "properties": {
@@ -1177,6 +1466,57 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "WarningOut": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "constant",
+              "highMissing",
+              "duplicate"
+            ],
+            "title": "Type"
+          },
+          "column": {
+            "type": "string",
+            "title": "Column"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "percentage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentage"
+          },
+          "duplicateOf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duplicateof"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "column",
+          "message"
+        ],
+        "title": "WarningOut",
+        "description": "Avertissement de qualité indépendant du choix d'une cible."
       }
     }
   }

@@ -74,3 +74,105 @@ class ProfileOut(ApiModel):
     profile: DatasetProfileOut
     statistics: dict[str, NumericStatisticsOut | CategoricalStatisticsOut]
     warnings: list[WarningOut]
+
+
+type ChartKind = Literal["histogram", "boxplot", "scatter", "bar", "timeseries", "map"]
+type CorrelationMethod = Literal["pearson", "spearman"]
+
+
+class HistogramBinOut(ApiModel):
+    """Bornes et effectif d'un intervalle."""
+
+    lower: float
+    upper: float
+    count: int
+
+
+class BoxplotDataOut(ApiModel):
+    """Quartiles, écart interquartile, moustaches et valeurs atypiques."""
+
+    q1: float
+    median: float
+    q3: float
+    iqr: float
+    lower_whisker: float
+    upper_whisker: float
+    outliers: list[float]
+
+
+class ScatterPointOut(ApiModel):
+    x: float
+    y: float
+
+
+class BarOut(ApiModel):
+    label: str
+    count: int
+    percentage: float
+
+
+class TimePointOut(ApiModel):
+    x: str
+    y: float
+
+
+class RegionValueOut(ApiModel):
+    region_code: str
+    value: float
+
+
+class ChartAxesOut(ApiModel):
+    """Colonnes utilisées pour tracer le graphique."""
+
+    x: str
+    y: str | None
+
+
+class HistogramOut(ChartAxesOut):
+    kind: Literal["histogram"]
+    data: list[HistogramBinOut]
+
+
+class BoxplotOut(ChartAxesOut):
+    kind: Literal["boxplot"]
+    data: BoxplotDataOut
+
+
+class ScatterOut(ChartAxesOut):
+    kind: Literal["scatter"]
+    data: list[ScatterPointOut]
+
+
+class BarChartOut(ChartAxesOut):
+    kind: Literal["bar"]
+    data: list[BarOut]
+
+
+class TimeSeriesOut(ChartAxesOut):
+    kind: Literal["timeseries"]
+    data: list[TimePointOut]
+
+
+class MapOut(ChartAxesOut):
+    kind: Literal["map"]
+    data: list[RegionValueOut]
+
+
+type ChartOut = HistogramOut | BoxplotOut | ScatterOut | BarChartOut | TimeSeriesOut | MapOut
+
+
+class CorrelationMatrixOut(ApiModel):
+    """Coefficients et effectifs communs dans l'ordre des colonnes numériques."""
+
+    method: CorrelationMethod
+    columns: list[str]
+    matrix: list[list[float | None]]
+    counts: list[list[int]]
+
+
+class TargetCorrelationsOut(ApiModel):
+    """Corrélations de Pearson définies avec la cible numérique."""
+
+    target: str
+    method: Literal["pearson"]
+    correlations: dict[str, float]

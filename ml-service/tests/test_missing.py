@@ -58,6 +58,86 @@ def test_forward_fill():
     assert result.index.equals(df.index)
 
 
+def test_forward_fill_by_series():
+    """Ne propage rien depuis le futur, une autre région, un autre âge ou indicateur."""
+    df = pd.DataFrame(
+        {
+            "week": ["2026-S02", "2026-S01", "2026-S02", "2026-S02", "2026-S02", "2025-S51"],
+            "region_code": ["84", "84", "44", "84", "84", "84"],
+            "indicator": ["sos", "sos", "sos", "sos", "urgences", "sos"],
+            "age_group": ["tous", "tous", "tous", "65+", "tous", "tous"],
+            "value": [None, 100, None, None, None, None],
+        },
+        index=[4, 1, 4, 9, 0, 1],
+    )
+    original = df.copy()
+    step = registry.create("preprocessing", "impute", strategy="ffill")
+    result = step.fit(df).transform(df)
+    expected = original.copy()
+    expected.iloc[0, -1] = 100
+    pd.testing.assert_frame_equal(result, expected)
+    pd.testing.assert_frame_equal(df, original)
+
+
+def test_forward_fill_odisse():
+    """Retrouve le taux de la semaine 46 dans le bon groupe de l'export Odissé."""
+    df = read_table(str(DATA / "odisse_extrait.csv"))
+    column = "taux_passages_grippe_sau"
+    mask = (df["region"] == "84") & (df["semaine"] == "2026-S47")
+    df.loc[mask, column] = None
+    step = registry.create("preprocessing", "impute", strategy="ffill", columns=column)
+    result = step.fit(df).transform(df)
+    assert result.loc[mask, column].tolist() == [640]
+    pd.testing.assert_frame_equal(result.drop(columns=column), df.drop(columns=column))
+
+
+def test_forward_fill_sentinelles():
+    """Respecte le changement d'année et ne remplit pas la Corse depuis une autre région."""
+    df = pd.read_csv(DATA / "sentinelles_extrait.csv", comment="#", encoding="iso-8859-1")
+    df.loc[df["week"] == 202601, "inc100"] = None
+    recipe = Recipe([RecipeStep("impute", {"strategy": "ffill", "columns": "inc100"})])
+    result = recipe.fit_resample(df)
+    assert result.loc[df["week"] == 202601, "inc100"].tolist() == [762]
+    assert result.loc[df["geo_insee"] == 94, "inc100"].isna().all()
+    pd.testing.assert_frame_equal(recipe.transform(df), result)
+
+
+def test_forward_fill_date_and_age():
+    """Une date seule suffit à trier et deux classes d'âge restent indépendantes."""
+    df = pd.DataFrame(
+        {
+            "date_complet": ["2026-01-12", "2026-01-05", "2026-01-12"],
+            "region": ["01"] * 3,
+            "sursaud_cl_age_gene": ["Tous âges", "Tous âges", "15-64 ans"],
+            "x": [None, 4, None],
+        }
+    )
+    step = registry.create("preprocessing", "impute", strategy="ffill", columns="x")
+    result = step.fit(df).transform(df)
+    assert result["x"].iloc[0] == 4
+    assert pd.isna(result["x"].iloc[2])
+
+
+@pytest.mark.parametrize("week", ["2026-S99", "invalide", None])
+def test_forward_fill_invalid_time(week):
+    """Une période invalide ne doit pas entraîner un remplissage arbitraire."""
+    df = pd.DataFrame({"week": ["2026-S01", week], "x": [1, None]})
+    step = registry.create("preprocessing", "impute", strategy="ffill", columns="x")
+    with pytest.raises(DataValidationError):
+        step.fit(df).transform(df)
+
+
+def test_forward_fill_missing_group():
+    """Un groupe absent ou inconnu au rejeu ne doit pas mélanger les séries."""
+    df = pd.DataFrame({"region_code": ["01", "02"], "week": [202601, 202602], "x": [1, None]})
+    step = registry.create("preprocessing", "impute", strategy="ffill", columns="x")
+    step.fit(df)
+    with pytest.raises(DataValidationError, match="region_code"):
+        step.transform(df.drop(columns="region_code"))
+    with pytest.raises(DataValidationError, match="identifiants"):
+        step.transform(df.assign(region_code=["01", None]))
+
+
 def test_recipe_with_selected_columns():
     """La recette impute les colonnes choisies avant de supprimer les lignes incomplètes."""
     df = pd.DataFrame({"a": [1, None, 3], "b": [None, 5, 7], "c": [1, 2, None]})

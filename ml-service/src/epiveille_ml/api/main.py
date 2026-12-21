@@ -17,6 +17,7 @@ from epiveille_ml.api.routers import (
     preprocessing,
     profile,
     pyexec,
+    signals,
     training,
 )
 from epiveille_ml.core import registry
@@ -50,6 +51,7 @@ for module in (
     forecasts,
     models,
     pyexec,
+    signals,
     training,
 ):
     app.include_router(module.router)

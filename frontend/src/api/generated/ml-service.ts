@@ -186,6 +186,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/signals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Signals
+         * @description Les signaux vus pendant les « days » jours qui finissent à asOf (par défaut aujourd'hui).
+         *
+         *     relevantOnly (par défaut oui) : seulement les signaux jugés pertinents.
+         *     region : code INSEE ; renvoie les signaux de la région et les signaux nationaux.
+         *     Les plus récents d'abord, puis les plus probablement pertinents.
+         */
+        get: operations["list_signals_signals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/training/datasets": {
         parameters: {
             query?: never;
@@ -356,6 +380,40 @@ export interface components {
             choices: string[];
             /** Help */
             help: string;
+        };
+        /**
+         * SignalOut
+         * @description Un signal de veille classé (table ml.signals).
+         */
+        SignalOut: {
+            /**
+             * Firstseen
+             * Format: date
+             */
+            firstSeen: string;
+            /**
+             * Publishedon
+             * Format: date
+             */
+            publishedOn: string;
+            /** Source */
+            source: string;
+            /** Kind */
+            kind: string;
+            /** Title */
+            title: string;
+            /** Summary */
+            summary: string;
+            /** Url */
+            url: string;
+            /** Regioncode */
+            regionCode: string | null;
+            /** Probability */
+            probability: number;
+            /** Relevant */
+            relevant: boolean;
+            /** Classifier */
+            classifier: string;
         };
         /** TrainingRequest */
         TrainingRequest: {
@@ -772,6 +830,41 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_signals_signals_get: {
+        parameters: {
+            query?: {
+                asOf?: string | null;
+                days?: number;
+                relevantOnly?: boolean;
+                region?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignalOut"][];
                 };
             };
             /** @description Validation Error */

@@ -30,4 +30,18 @@ def build_tools(ml: httpx.Client) -> list:
         params = {"family": famille} if famille else None
         return appeler(ml, "GET", "/algorithms", params=params)
 
-    return [lister_algorithmes]
+    @tool
+    def lister_signaux_veille(region: str | None = None, jours: int = 7, tous: bool = False) -> Any:
+        """Liste les signaux de veille (actualités de Santé publique France, presse santé,
+        vagues de froid) collectés et classés chaque lundi. Par défaut : les signaux jugés
+        pertinents pour la grippe pendant les 7 derniers jours. region, facultative : code
+        INSEE de la région (par exemple 53 pour la Bretagne), renvoie aussi les signaux
+        nationaux. jours : taille de la période (1 à 365). tous : true pour inclure aussi les
+        signaux jugés non pertinents. Chaque signal a un titre, une source, une date, une
+        adresse et une probabilité d'être pertinent."""
+        params: dict[str, Any] = {"days": jours, "relevantOnly": not tous}
+        if region:
+            params["region"] = region
+        return appeler(ml, "GET", "/signals", params=params)
+
+    return [lister_algorithmes, lister_signaux_veille]

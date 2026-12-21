@@ -8,12 +8,12 @@ from __future__ import annotations
 from datetime import date
 
 import pytest
-from test_forecasting import AGES, REGIONS, synthetic_observations
 
 from epiveille_ml.core.errors import DataValidationError
 from epiveille_ml.data.collect import SOURCES, CollectResult
 from epiveille_ml.flows import weekly
 from epiveille_ml.ml.forecasting.production import CHAMPION, forecast_now
+from test_forecasting import AGES, REGIONS, synthetic_observations
 
 AS_OF = date(2024, 7, 21)  # dimanche de 2024-S29, dernière semaine des données synthétiques
 FAST = {"n_estimators": 50}  # LightGBM réduit : les tests restent rapides

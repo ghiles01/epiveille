@@ -1,7 +1,10 @@
 package fr.epiveille.exploration;
 
+import fr.epiveille.mlclient.ChartResult;
+import fr.epiveille.mlclient.CorrelationMatrix;
 import fr.epiveille.mlclient.MlServiceClient;
 import fr.epiveille.mlclient.ProfileResult;
+import fr.epiveille.mlclient.TargetCorrelations;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -26,6 +29,24 @@ public class ExplorationController {
     @GetMapping("/{id}/profile")
     public ProfileResult profile(@PathVariable long id, @RequestParam(defaultValue = "1") int version) {
         return ml.profile(id, version);
+    }
+
+    @GetMapping("/{id}/charts")
+    public ChartResult chart(@PathVariable long id, @RequestParam(defaultValue = "1") int version,
+            @RequestParam String kind, @RequestParam String x, @RequestParam(required = false) String y) {
+        return ml.chart(id, version, kind, x, y);
+    }
+
+    @GetMapping("/{id}/correlations")
+    public CorrelationMatrix correlations(@PathVariable long id,
+            @RequestParam(defaultValue = "1") int version, @RequestParam(defaultValue = "pearson") String method) {
+        return ml.correlations(id, version, method);
+    }
+
+    @GetMapping("/{id}/correlations/target")
+    public TargetCorrelations targetCorrelations(@PathVariable long id,
+            @RequestParam(defaultValue = "1") int version, @RequestParam String target) {
+        return ml.targetCorrelations(id, version, target);
     }
 
     /** Rend les erreurs de sélection lisibles par l'interface. */

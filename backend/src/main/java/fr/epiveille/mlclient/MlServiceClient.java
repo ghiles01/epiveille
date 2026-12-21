@@ -77,6 +77,37 @@ public class MlServiceClient {
             .body(ProfileResult.class));
     }
 
+    /** Transmet les noms de colonnes comme valeurs de paramètres, même avec des caractères réservés. */
+    public ChartResult chart(long datasetId, int version, String kind, String x, String y) {
+        return call(() -> restClient.get()
+            .uri(uri -> {
+                var chart = uri.path("/datasets/{id}/versions/{version}/charts")
+                    .queryParam("kind", "{kind}").queryParam("x", "{x}");
+                return y == null ? chart.build(datasetId, version, kind, x)
+                    : chart.queryParam("y", "{y}").build(datasetId, version, kind, x, y);
+            })
+            .retrieve()
+            .body(ChartResult.class));
+    }
+
+    /** Charge les coefficients et les effectifs de la matrice. */
+    public CorrelationMatrix correlations(long datasetId, int version, String method) {
+        return call(() -> restClient.get()
+            .uri("/datasets/{id}/versions/{version}/correlations?method={method}",
+                datasetId, version, method)
+            .retrieve()
+            .body(CorrelationMatrix.class));
+    }
+
+    /** Charge les coefficients associés à la cible choisie. */
+    public TargetCorrelations targetCorrelations(long datasetId, int version, String target) {
+        return call(() -> restClient.get()
+            .uri("/datasets/{id}/versions/{version}/correlations/target?target={target}",
+                datasetId, version, target)
+            .retrieve()
+            .body(TargetCorrelations.class));
+    }
+
     /** Les jeux de démonstration utilisables pour l'entraînement. */
     public List<DemoDataset> trainingDatasets() {
         return call(() -> restClient.get()

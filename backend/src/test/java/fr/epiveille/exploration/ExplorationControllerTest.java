@@ -10,15 +10,20 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import fr.epiveille.config.SecurityConfig;
+import fr.epiveille.mlclient.ChartResult;
+import fr.epiveille.mlclient.CorrelationMatrix;
 import fr.epiveille.mlclient.MlServiceClient;
 import fr.epiveille.mlclient.ProfileResult;
+import fr.epiveille.mlclient.TargetCorrelations;
 import fr.epiveille.support.TestUsers;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -53,6 +58,80 @@ class ExplorationControllerTest {
     void profileRequiresAuthentication() throws Exception {
         mvc.perform(get(URL)).andExpect(status().isUnauthorized());
         verifyNoInteractions(ml);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"charts", "correlations", "correlations/target"})
+    void explorationRequiresAuthentication(String path) throws Exception {
+        mvc.perform(get("/api/datasets/12/" + path)).andExpect(status().isUnauthorized());
+        verifyNoInteractions(ml);
+    }
+
+    @Test
+    void histogramKeepsNullAxis() throws Exception {
+        var bin = new ChartResult.HistogramBin(0, 10, 5);
+        given(ml.chart(12, 1, "histogram", "âge", null))
+            .willReturn(new ChartResult.Histogram("histogram", "âge", null, List.of(bin)));
+        mvc.perform(get("/api/datasets/12/charts").with(TestUsers.user())
+                .param("kind", "histogram").param("x", "âge"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.kind").value("histogram"))
+            .andExpect(jsonPath("$.y").hasJsonPath())
+            .andExpect(jsonPath("$.y").value(nullValue()))
+            .andExpect(jsonPath("$.data[0].count").value(5));
+    }
+
+    @Test
+    void mapPreservesRegionCodesAndSelectedVersion() throws Exception {
+        var point = new ChartResult.RegionValue("01", 42);
+        given(ml.chart(12, 2, "map", "region", "taux"))
+            .willReturn(new ChartResult.RegionMap("map", "region", "taux", List.of(point)));
+        mvc.perform(get("/api/datasets/12/charts").with(TestUsers.user()).param("version", "2")
+                .param("kind", "map").param("x", "region").param("y", "taux"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data[0].regionCode").value("01"));
+    }
+
+    @Test
+    void matrixDefaultsToPearsonAndPreservesUndefinedValues() throws Exception {
+        given(ml.correlations(12, 1, "pearson")).willReturn(new CorrelationMatrix(
+            "pearson", List.of("a", "b"), List.of(Arrays.asList(1., null), Arrays.asList(null, 1.)),
+            List.of(List.of(3L, 1L), List.of(1L, 3L))));
+        mvc.perform(get("/api/datasets/12/correlations").with(TestUsers.user()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.method").value("pearson"))
+            .andExpect(jsonPath("$.matrix[0][1]").value(nullValue()))
+            .andExpect(jsonPath("$.counts[0][1]").value(1));
+    }
+
+    @Test
+    void targetPreservesColumnNames() throws Exception {
+        given(ml.targetCorrelations(12, 2, "taux brut"))
+            .willReturn(new TargetCorrelations("taux brut", "pearson", Map.of("taux_sos", 0.821)));
+        mvc.perform(get("/api/datasets/12/correlations/target").with(TestUsers.user())
+                .param("version", "2").param("target", "taux brut"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.target").value("taux brut"))
+            .andExpect(jsonPath("$.correlations.taux_sos").value(0.821));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"charts?kind=bar", "charts?x=age", "correlations/target"})
+    void missingParametersAreRejectedBeforeCalculation(String path) throws Exception {
+        mvc.perform(get("/api/datasets/12/" + path).with(TestUsers.user()))
+            .andExpect(status().isBadRequest());
+        verifyNoInteractions(ml);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"404,Version introuvable.", "422,Deux colonnes numériques requises."})
+    void matrixErrorsKeepTheirMessage(int code, String message) throws Exception {
+        given(ml.correlations(12, 3, "spearman"))
+            .willThrow(new ResponseStatusException(HttpStatusCode.valueOf(code), message));
+        mvc.perform(get("/api/datasets/12/correlations").with(TestUsers.user())
+                .param("version", "3").param("method", "spearman"))
+            .andExpect(status().is(code))
+            .andExpect(jsonPath("$.message").value(message));
     }
 
     @Test

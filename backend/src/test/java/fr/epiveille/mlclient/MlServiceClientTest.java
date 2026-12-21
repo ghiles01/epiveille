@@ -38,11 +38,90 @@ class MlServiceClientTest {
     private MockRestServiceServer server;
     private MlServiceClient client;
 
+    private static final String VERSION = "http://ml-service:8000/datasets/12/versions/2";
+
     @BeforeEach
     void setUp() {
         RestClient.Builder builder = RestClient.builder();
         server = MockRestServiceServer.bindTo(builder).build();
         client = new MlServiceClient(builder, "http://ml-service:8000");
+    }
+
+    /** Vérifie le contrat JSON propre à chaque graphique et l'absence de y si inutile. */
+    @Test
+    void chartsAreReadByKind() {
+        expectChart("histogram", false, """
+            [{"lower":0,"upper":10,"count":3}]""");
+        expectChart("boxplot", false, """
+            {"q1":1,"median":2,"q3":3,"iqr":2,"lowerWhisker":0,"upperWhisker":5,"outliers":[10]}""");
+        expectChart("bar", false, """
+            [{"label":"Paris","count":2,"percentage":50}]""");
+        expectChart("scatter", true, """
+            [{"x":1.5,"y":2.5}]""");
+        expectChart("timeseries", true, """
+            [{"x":"2026-S47","y":109}]""");
+        expectChart("map", true, """
+            [{"regionCode":"01","value":42}]""");
+
+        assertThat(client.chart(12, 2, "histogram", "x", null)).isEqualTo(
+            new ChartResult.Histogram("histogram", "x", null, List.of(new ChartResult.HistogramBin(0, 10, 3))));
+        assertThat(client.chart(12, 2, "boxplot", "x", null)).isEqualTo(
+            new ChartResult.Boxplot("boxplot", "x", null, new ChartResult.BoxplotData(1, 2, 3, 2, 0, 5, List.of(10.))));
+        assertThat(client.chart(12, 2, "bar", "x", null)).isEqualTo(
+            new ChartResult.BarChart("bar", "x", null, List.of(new ChartResult.Bar("Paris", 2, 50))));
+        assertThat(client.chart(12, 2, "scatter", "x", "y")).isEqualTo(
+            new ChartResult.Scatter("scatter", "x", "y", List.of(new ChartResult.ScatterPoint(1.5, 2.5))));
+        assertThat(client.chart(12, 2, "timeseries", "x", "y")).isEqualTo(
+            new ChartResult.TimeSeries("timeseries", "x", "y", List.of(new ChartResult.TimePoint("2026-S47", 109))));
+        assertThat(client.chart(12, 2, "map", "x", "y")).isEqualTo(
+            new ChartResult.RegionMap("map", "x", "y", List.of(new ChartResult.RegionValue("01", 42))));
+        server.verify();
+    }
+
+    private void expectChart(String kind, boolean twoAxes, String data) {
+        String path = VERSION + "/charts?kind=" + kind + "&x=x" + (twoAxes ? "&y=y" : "");
+        String body = """
+            {"kind":"%s","x":"x","y":%s,"data":%s}
+            """.formatted(kind, twoAxes ? "\"y\"" : "null", data);
+        server.expect(requestTo(path)).andExpect(method(HttpMethod.GET))
+            .andRespond(withSuccess(body, MediaType.APPLICATION_JSON));
+    }
+
+    @Test
+    void chartEncodesColumnNamesAndRelaysErrors() {
+        server.expect(requestTo(VERSION + "/charts?kind=scatter&x=%C3%A2ge%20%2B&y=a%26b"))
+            .andRespond(withStatus(HttpStatusCode.valueOf(422)).contentType(MediaType.APPLICATION_JSON)
+                .body("""
+                    {"detail":"Colonne introuvable."}"""));
+        assertStatus(() -> client.chart(12, 2, "scatter", "âge +", "a&b"), 422, "Colonne introuvable.");
+        server.verify();
+    }
+
+    @Test
+    void matrixPreservesNullAndCounts() {
+        server.expect(requestTo(VERSION + "/correlations?method=spearman"))
+            .andExpect(method(HttpMethod.GET))
+            .andRespond(withSuccess("""
+                {"method":"spearman","columns":["a","b"],"matrix":[[1,null],[null,1]],"counts":[[3,1],[1,3]]}
+                """, MediaType.APPLICATION_JSON));
+        var result = client.correlations(12, 2, "spearman");
+        assertThat(result.method()).isEqualTo("spearman");
+        assertThat(result.columns()).containsExactly("a", "b");
+        assertThat(result.matrix().getFirst()).containsExactly(1., null);
+        assertThat(result.counts().getFirst()).containsExactly(3L, 1L);
+        server.verify();
+    }
+
+    @Test
+    void targetEncodesReservedCharacters() {
+        server.expect(requestTo(VERSION + "/correlations/target?target=taux%20%2B%20%25"))
+            .andExpect(method(HttpMethod.GET))
+            .andRespond(withSuccess("""
+                {"target":"taux + %","method":"pearson","correlations":{"taux_sos":0.821}}
+                """, MediaType.APPLICATION_JSON));
+        assertThat(client.targetCorrelations(12, 2, "taux + %"))
+            .isEqualTo(new TargetCorrelations("taux + %", "pearson", Map.of("taux_sos", 0.821)));
+        server.verify();
     }
 
     @Test

@@ -124,14 +124,19 @@ def chart_data(df: pd.DataFrame, kind: str, x: str, y: str | None = None) -> dic
         if points.empty:
             raise DataValidationError("Aucune donnée temporelle exploitable.")
 
-        # Gestion des semaines ISO et des dates classiques
-        if points[x].astype(str).str.fullmatch(r"\d{4}-S\d{2}").all():
+        # Sentinelles fournit 202647, parfois lu comme 202647.0 en présence de trous.
+        text = points[x].astype(str).str.strip()
+        weeks = text.str.replace(r"^(\d{4})(\d{2})(?:\.0+)?$", r"\1-S\2", regex=True)
+        if weeks.str.fullmatch(r"\d{4}-S\d{2}").all():
             try:
-                dates = points[x].astype(str).map(calendar.monday)
+                dates = weeks.map(calendar.monday)
             except ValueError as error:
                 raise DataValidationError("Semaine ISO invalide.") from error
         else:
-            dates = pd.to_datetime(points[x], format="mixed", errors="coerce")
+            # Éviter que pandas interprète les codes numériques comme des nanosecondes.
+            if pd.api.types.is_numeric_dtype(points[x]):
+                raise DataValidationError("Semaine ISO invalide.")
+            dates = pd.to_datetime(text, format="mixed", errors="coerce")
 
             if dates.isna().any():
                 raise DataValidationError("La colonne temporelle contient des dates invalides.")

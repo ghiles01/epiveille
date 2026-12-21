@@ -113,6 +113,29 @@ def test_timeseries_sentinelles(sentinelles_df):
     ]
 
 
+def test_timeseries_raw_sentinelles():
+    """Trie les semaines numériques brutes sans modifier les libellés de Sentinelles."""
+    df = pd.read_csv(DATA / "sentinelles_extrait.csv", comment="#", encoding="iso-8859-1")
+    region = df[df["geo_insee"] == 84]
+    points = chart_data(region, "timeseries", "week", "inc100")["data"]
+    assert [point["x"] for point in points] == ["202552", "202601", "202647"]
+
+
+def test_timeseries_missing_numeric_week():
+    """Ignore la ligne sans semaine et reconnaît la semaine 53 de 2020."""
+    df = pd.DataFrame({"week": [202101, None, 202053], "value": [2, 9, 1]})
+    points = chart_data(df, "timeseries", "week", "value")["data"]
+    assert [point["y"] for point in points] == [1, 2]
+
+
+@pytest.mark.parametrize("week", [202699, 202600, 202153, 202647.5, "202699", 47])
+def test_timeseries_invalid_numeric_week(week):
+    """Refuse les codes incorrects, y compris les années sans semaine 53."""
+    df = pd.DataFrame({"week": [202601, week], "value": [1, 2]})
+    with pytest.raises(DataValidationError, match="invalide"):
+        chart_data(df, "timeseries", "week", "value")
+
+
 def test_timeseries_dates():
     """Trie les dates réelles et conserve l'ordre des observations du même jour."""
     df = pd.DataFrame({"x": ["2026-10-01", "2026-2-01", "2026-2-01"], "y": [3, 2, 1]})

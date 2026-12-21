@@ -57,12 +57,12 @@ class _DateParts(_Feature):
         self.column = column
 
     def transform(self, df: pd.DataFrame) -> pd.DataFrame:
-        self._check(df, [self.column], ["week", "month", "season"])
+        self._check(df, [self.column], ["week_of_year", "month", "season"])
         if pd.api.types.is_numeric_dtype(df[self.column]):
             raise DataValidationError(f"Date invalide dans {self.column}.")
         dates = self._dates(df[self.column])
         result = df.copy()
-        result["week"] = dates.dt.isocalendar().week
+        result["week_of_year"] = dates.dt.isocalendar().week
         result["month"] = dates.dt.month.astype("Int64")
         weeks = dates.map(calendar.week_of, na_action="ignore")
         result["season"] = weeks.map(calendar.season, na_action="ignore")
@@ -117,7 +117,7 @@ class _WeeklyFeature(_Feature):
             if key not in names:
                 continue
             name = names[key]
-            # Le numéro de semaine seul, produit par date_parts, ne donne pas l'année.
+            # Un numéro de semaine seul ne donne pas l'année.
             if key in ("week", "semaine"):
                 text = df[name].dropna().astype(str).str.strip()
                 if not text.empty and text.str.fullmatch(r"\d{1,2}").all():

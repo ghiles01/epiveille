@@ -20,7 +20,8 @@ def test_date_parts():
     df = pd.DataFrame({"jour": ["2021-01-01", "2026-04-06", "2026-04-13", None]})
     step = registry.create("preprocessing", "date_parts", column="jour")
     result = step.transform(df)
-    assert result["week"].iloc[:3].tolist() == [53, 15, 16]
+    assert result["week_of_year"].iloc[:3].tolist() == [53, 15, 16]
+    assert "week" not in result
     assert result["month"].iloc[:3].tolist() == [1, 4, 4]
     assert result["season"].iloc[:3].tolist() == ["2020-2021", "2025-2026", "2026-2027"]
     assert result.iloc[3].isna().all()
@@ -32,7 +33,16 @@ def test_odisse_dates():
     df = read_table(str(DATA / "odisse_extrait.csv"))
     step = registry.create("preprocessing", "date_parts", column="date_complet")
     result = step.fit(df).transform(df)
-    assert result.loc[0, ["week", "month", "season"]].tolist() == [47, 11, "2026-2027"]
+    assert result.loc[0, ["week_of_year", "month", "season"]].tolist() == [47, 11, "2026-2027"]
+
+
+def test_date_parts_keeps_iso_week():
+    """Conserve la semaine complète quand elle est déjà fournie par le connecteur."""
+    df = pd.DataFrame({"jour": ["2025-12-29"], "week": ["2026-S01"]})
+    step = registry.create("preprocessing", "date_parts", column="jour")
+    result = step.transform(df)
+    pd.testing.assert_series_equal(result["week"], df["week"])
+    assert result["week_of_year"].iat[0] == 1
 
 
 @pytest.mark.parametrize("value", ["2026-02-30", "invalide", 123, "today", "now"])
@@ -177,7 +187,7 @@ def test_ambiguous_group(key):
 @pytest.mark.parametrize(
     "key, params, existing",
     [
-        ("date_parts", {"column": "jour"}, "week"),
+        ("date_parts", {"column": "jour"}, "week_of_year"),
         ("lags", {"column": "x"}, "x_lag1"),
         ("rolling_mean", {"column": "x"}, "x_rolling_mean_3"),
         ("ratio", {"numerator": "x", "denominator": "x", "name": "r"}, "r"),

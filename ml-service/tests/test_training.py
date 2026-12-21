@@ -99,7 +99,9 @@ def test_stratified_split_keeps_class_proportions():
     assert (test_part["y"] == "b").sum() == 5
 
 
-def test_temporal_split_is_still_to_do():
-    table = pd.DataFrame({"x": range(10), "y": range(10)})
-    with pytest.raises(NotImplementedYet):
-        split(table, "y", method="temporal")
+def test_temporal_split_keeps_latest_weeks_for_testing():
+    """Les deux dernières semaines sur dix sont réservées au test."""
+    table = pd.DataFrame({"week": range(202601, 202611), "y": range(10)})
+    train_part, test_part = split(table, "y", method="temporal", time_column="week")
+    assert train_part["week"].max() == 202608
+    assert test_part["week"].tolist() == [202609, 202610]

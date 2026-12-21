@@ -7,6 +7,7 @@ Guide : docs/guides/12_ajouter_un_calcul_planifie.md
 """
 
 from prefect import serve
+from prefect.schedules import Cron
 
 from epiveille_ml.flows.analysis_job import analysis_job
 from epiveille_ml.flows.backfill import backfill
@@ -16,15 +17,17 @@ from epiveille_ml.flows.monthly_rules import monthly_rules
 from epiveille_ml.flows.replay import replay
 from epiveille_ml.flows.retrain import retrain
 from epiveille_ml.flows.season_end import season_end
-from epiveille_ml.flows.weekly import weekly_cycle
+from epiveille_ml.flows.weekly import WEEKLY_CRON, weekly_cycle
 
 
 def main() -> None:
-    # Pas de calendrier (cron) tant que les flows ne sont pas codés.
+    # Seul weekly-cycle est programmé ; les autres se lancent à la main pour l'instant.
     serve(
         hello.to_deployment(name="hello"),
         backfill.to_deployment(name="backfill"),
-        weekly_cycle.to_deployment(name="weekly-cycle"),
+        weekly_cycle.to_deployment(
+            name="weekly-cycle", schedule=Cron(WEEKLY_CRON, timezone="Europe/Paris")
+        ),
         retrain.to_deployment(name="retrain"),
         monthly_rules.to_deployment(name="monthly-rules"),
         season_end.to_deployment(name="season-end"),

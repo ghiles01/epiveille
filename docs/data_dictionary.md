@@ -245,6 +245,26 @@ semaine, indicateur et classe d'âge (`db/models/observations.py`) : `snapshot_i
 Pour savoir ce qui était connu à une date : `latest_snapshot(session, source, as_of=…)`
 (`db/repositories/observations.py`).
 
+**`ml.signals`**, les signaux de veille classés chaque semaine (T18, `db/models/signals.py`),
+une ligne par adresse :
+
+| Colonne | Type | Contenu |
+|---|---|---|
+| `url` | varchar(2000), unique | Adresse de l'article ou des données météo ; un signal revu n'est pas réenregistré |
+| `source` | varchar(40) | `spf_actualites`, `spf_communiques`, `franceinfo_sante`, `google_actualites_grippe`, `meteo` |
+| `kind` | varchar(20) | `actualite` ou `meteo` |
+| `published_on` | date | Date de publication (date de collecte si la source n'en donne pas) |
+| `first_seen` | date | Date « de la plateforme » de la première collecte : c'est elle qui dit ce qui était connu |
+| `title`, `summary` | text | Titre, et résumé sans HTML (1 000 caractères au plus) |
+| `region_code` | varchar(3) | Région citée, ou vide pour un signal national |
+| `probability` | float | Probabilité d'être pertinent, donnée par le classifieur |
+| `relevant` | boolean | Pertinent pour la grippe (probabilité au-dessus du seuil) |
+| `classifier` | varchar(80) | Qui a classé : `bilstm:<run MLflow>` ou `mots-cles` |
+
+Pour relire ce qui était connu à une date : `known_signals(session, as_of, …)`
+(`db/repositories/signals.py`). Le jeu étiqueté du classifieur est
+`reference/veille_signaux_etiquetes.csv` (`title`, `label`, `label_source`, `source`).
+
 Tables prévues ensuite :
 
 | Fichier du modèle | Contenu | Lot |

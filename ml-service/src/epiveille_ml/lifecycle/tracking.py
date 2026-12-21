@@ -8,6 +8,7 @@ Interface de MLflow : http://localhost:5000 (ou le port MLFLOW_PORT du fichier .
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import httpx
@@ -35,11 +36,13 @@ def log_run(
     tags: dict[str, str] | None = None,
     model: Any = None,
     sample: pd.DataFrame | None = None,
+    artifacts: list[Path] | None = None,
 ) -> str | None:
     """Enregistre un entraînement ou une analyse. Renvoie l'identifiant du run MLflow.
 
     model : modèle scikit-learn entraîné, sauvegardé dans le run (dossier "model").
     sample : quelques lignes d'entrée, pour décrire les colonnes attendues par le modèle.
+    artifacts : fichiers joints au run tels quels (par exemple un modèle PyTorch, T18).
     Tags conseillés : dataset, target, recipe (JSON), as_of.
 
     Renvoie None si MLflow ne répond pas : le calcul n'est pas perdu pour l'utilisateur,
@@ -60,6 +63,8 @@ def log_run(
             mlflow.log_params(params)
             mlflow.log_metrics(metrics)
             mlflow.set_tags(tags or {})
+            for artifact in artifacts or []:
+                mlflow.log_artifact(str(artifact))
             if model is not None:
                 signature = None
                 if sample is not None:

@@ -1,8 +1,10 @@
 FROM python:3.12-slim
 
+# PIP_EXTRA_INDEX_URL : PyTorch en version CPU seulement (classifieur de veille, T18).
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PIP_NO_CACHE_DIR=1
+    PIP_NO_CACHE_DIR=1 \
+    PIP_EXTRA_INDEX_URL=https://download.pytorch.org/whl/cpu
 
 WORKDIR /app
 

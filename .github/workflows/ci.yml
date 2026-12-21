@@ -65,6 +65,9 @@ jobs:
           cache-dependency-path: ml-service/requirements*.txt
 
       - name: Installer les dépendances
+        # PyTorch en version CPU seulement (classifieur de veille, T18).
+        env:
+          PIP_EXTRA_INDEX_URL: https://download.pytorch.org/whl/cpu
         run: |
           pip install -r requirements.txt -r requirements-dev.txt
           pip install --no-deps -e .

@@ -44,7 +44,7 @@ class Recipe:
         self._fitted = []
         steps = deepcopy(self.steps)
         fitted = []
-        current = df
+        current = df if steps else df.copy()
         for step in steps:
             instance = registry.create("preprocessing", step.key, **step.params)
             if hasattr(instance, "fit_resample"):
@@ -61,7 +61,7 @@ class Recipe:
         """Applique les étapes déjà apprises."""
         if self._fitted_steps != self.steps:
             raise RuntimeError("Appeler fit() d'abord, sur les données d'entraînement.")
-        current = df
+        current = df if self._fitted else df.copy()
         for instance in self._fitted:
             current = instance.transform(current)
         return current

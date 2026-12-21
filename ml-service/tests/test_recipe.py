@@ -20,8 +20,13 @@ def test_empty_recipe():
     """Une recette vide conserve les données et leur index."""
     df = pd.DataFrame({"x": [1, None]}, index=[8, 2])
     recipe = Recipe()
-    pd.testing.assert_frame_equal(recipe.fit_resample(df), df)
-    pd.testing.assert_frame_equal(recipe.transform(df), df)
+    original = df.copy()
+    for apply in (recipe.transform, recipe.fit_resample, recipe.transform):
+        result = apply(df)
+        assert result is not df
+        pd.testing.assert_frame_equal(result, original)
+        result.iloc[0, 0] = 99
+        pd.testing.assert_frame_equal(df, original)
     assert recipe.to_dict() == {"steps": []}
 
 
@@ -97,7 +102,7 @@ def test_import_is_independent():
     assert recipe.steps[0].params["strategy"] == "median"
 
 
-@pytest.mark.parametrize("change", ["add", "replace", "params", "order"])
+@pytest.mark.parametrize("change", ["add", "replace", "params", "order", "clear"])
 def test_changed_recipe_requires_refit(change):
     """Un changement de configuration invalide les étapes précédemment apprises."""
     df = pd.DataFrame({"x": [1, 2, 9, None]})
@@ -109,11 +114,18 @@ def test_changed_recipe_requires_refit(change):
         recipe.steps[1] = RecipeStep("drop_duplicates")
     elif change == "params":
         recipe.steps[0].params["strategy"] = "mean"
+    elif change == "clear":
+        recipe.steps.clear()
     else:
         recipe.steps.reverse()
     with pytest.raises(RuntimeError, match="fit"):
         recipe.transform(df)
-    pd.testing.assert_frame_equal(recipe.fit_resample(df), recipe.transform(df))
+    train = recipe.fit_resample(df)
+    result = recipe.transform(df)
+    pd.testing.assert_frame_equal(train, result)
+    if change == "clear":
+        pd.testing.assert_frame_equal(result, df)
+        assert train is not df and result is not df
 
 
 @pytest.mark.parametrize(

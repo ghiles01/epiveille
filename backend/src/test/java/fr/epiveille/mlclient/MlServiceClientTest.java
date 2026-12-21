@@ -132,6 +132,65 @@ class MlServiceClientTest {
         server.verify();
     }
 
+    /** Les noms de colonnes sont libres et le type détermine les statistiques présentes. */
+    @Test
+    void profileReadsMixedStatisticsAndWarnings() {
+        server.expect(requestTo("http://ml-service:8000/datasets/5157122171726067/versions/2/profile"))
+            .andExpect(method(HttpMethod.GET))
+            .andRespond(withSuccess("""
+                {
+                  "profile":{"rowCount":2,"columnCount":3,"missingCount":1,"missingPercentage":16.667,
+                    "duplicateRows":0,"columns":[
+                      {"name":"age","type":"number","missingCount":1,"missingPercentage":50,
+                       "uniqueCount":1,"duplicateCount":0},
+                      {"name":"ville","type":"category","missingCount":0,"missingPercentage":0,
+                       "uniqueCount":1,"duplicateCount":1},
+                      {"name":"actif","type":"boolean","missingCount":0,"missingPercentage":0,
+                       "uniqueCount":1,"duplicateCount":1}]},
+                  "statistics":{
+                    "age":{"type":"number","count":1,"mean":25,"median":25,"q1":25,"q3":25,
+                      "min":25,"max":25,"std":null},
+                    "ville":{"type":"category","count":2,"mode":["Lyon"],
+                      "frequencies":[{"value":"Lyon","count":2,"percentage":100}]},
+                    "actif":{"type":"boolean","count":2,"mode":["True"],
+                      "frequencies":[{"value":"True","count":2,"percentage":100}]}},
+                  "warnings":[{"type":"highMissing","column":"age","percentage":50,"message":"Manquants"}]
+                }
+                """, MediaType.APPLICATION_JSON));
+
+        var result = client.profile(5157122171726067L, 2);
+        assertThat(result.profile().columns().getFirst().missingCount()).isEqualTo(1);
+        var age = (ProfileResult.NumericStatistics) result.statistics().get("age");
+        assertThat(age.mean()).isEqualTo(25.0);
+        assertThat(age.std()).isNull();
+        var city = (ProfileResult.CategoricalStatistics) result.statistics().get("ville");
+        assertThat(city.mode()).containsExactly("Lyon");
+        assertThat(city.frequencies().getFirst().percentage()).isEqualTo(100.0);
+        assertThat(result.statistics().get("actif").type()).isEqualTo("boolean");
+        assertThat(result.warnings().getFirst().percentage()).isEqualTo(50.0);
+        server.verify();
+    }
+
+    @Test
+    void profileRelaysMissingVersion() {
+        server.expect(requestTo("http://ml-service:8000/datasets/12/versions/3/profile"))
+            .andRespond(withStatus(HttpStatusCode.valueOf(404))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body("{\"detail\":\"Version introuvable.\"}"));
+        assertStatus(() -> client.profile(12, 3), 404, "Version introuvable.");
+        server.verify();
+    }
+
+    @Test
+    void profileReportsUnavailableService() {
+        server.expect(requestTo("http://ml-service:8000/datasets/12/versions/1/profile"))
+            .andRespond(request -> {
+                throw new IOException("Connexion refusée");
+            });
+        assertStatus(() -> client.profile(12, 1), 502, "Le service de calcul ne répond pas.");
+        server.verify();
+    }
+
     @Test
     void emptyFieldsAreNotSent() {
         // testSize vaut null : il n'est pas envoyé, ml-service applique sa valeur par défaut.

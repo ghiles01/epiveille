@@ -69,6 +69,14 @@ public class MlServiceClient {
             .body(DatasetSummary.class));
     }
 
+    /** Charge le profil de la version sélectionnée dans l'atelier. */
+    public ProfileResult profile(long datasetId, int version) {
+        return call(() -> restClient.get()
+            .uri("/datasets/{id}/versions/{version}/profile", datasetId, version)
+            .retrieve()
+            .body(ProfileResult.class));
+    }
+
     /** Les jeux de démonstration utilisables pour l'entraînement. */
     public List<DemoDataset> trainingDatasets() {
         return call(() -> restClient.get()

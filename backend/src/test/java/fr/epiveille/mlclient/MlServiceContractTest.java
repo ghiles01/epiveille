@@ -46,6 +46,13 @@ class MlServiceContractTest {
             Arguments.of(AlgorithmInfo.Param.class, "ParamOut"),
             Arguments.of(DatasetSummary.class, "DatasetSummaryOut"),
             Arguments.of(DemoDataset.class, "DemoDatasetOut"),
+            Arguments.of(ProfileResult.class, "ProfileOut"),
+            Arguments.of(ProfileResult.DatasetProfile.class, "DatasetProfileOut"),
+            Arguments.of(ProfileResult.ColumnProfile.class, "ColumnProfileOut"),
+            Arguments.of(ProfileResult.NumericStatistics.class, "NumericStatisticsOut"),
+            Arguments.of(ProfileResult.CategoricalStatistics.class, "CategoricalStatisticsOut"),
+            Arguments.of(ProfileResult.Frequency.class, "FrequencyOut"),
+            Arguments.of(ProfileResult.DatasetWarning.class, "WarningOut"),
             Arguments.of(TrainingRequest.class, "TrainingRequest"),
             Arguments.of(TrainingResult.class, "TrainingResult"),
             Arguments.of(TrainingResult.FeatureImportance.class, "FeatureImportanceOut"));

@@ -21,6 +21,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/datasets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload
+         * @description Valide le fichier et enregistre la première version du jeu de données.
+         */
+        post: operations["upload_datasets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/datasets/{dataset_id}/versions/{version}/profile": {
         parameters: {
             query?: never;
@@ -294,6 +314,33 @@ export interface components {
             /** Target */
             target?: string | null;
         };
+        /** Body_upload_datasets_post */
+        Body_upload_datasets_post: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+        };
+        /**
+         * DatasetSummaryOut
+         * @description Résumé d'un jeu de données pour le catalogue.
+         */
+        DatasetSummaryOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /**
+             * Origin
+             * @enum {string}
+             */
+            origin: "UPLOADED" | "COLLECTED";
+            /** Latestversion */
+            latestVersion: number;
+            /** Description */
+            description: string;
+        };
         /** DemoDatasetOut */
         DemoDatasetOut: {
             /** Ref */
@@ -473,6 +520,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AlgorithmOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_datasets_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_datasets_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetSummaryOut"];
                 };
             };
             /** @description Validation Error */

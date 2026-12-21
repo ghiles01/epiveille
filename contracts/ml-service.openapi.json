@@ -69,6 +69,48 @@
         }
       }
     },
+    "/datasets": {
+      "post": {
+        "tags": [
+          "jeux de données"
+        ],
+        "summary": "Upload",
+        "description": "Valide le fichier et enregistre la première version du jeu de données.",
+        "operationId": "upload_datasets_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_datasets_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetSummaryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/datasets/{dataset_id}/versions/{version}/profile": {
       "get": {
         "tags": [
@@ -686,6 +728,59 @@
           "datasetVersion"
         ],
         "title": "AnalysisRequest"
+      },
+      "Body_upload_datasets_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_datasets_post"
+      },
+      "DatasetSummaryOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "UPLOADED",
+              "COLLECTED"
+            ],
+            "title": "Origin"
+          },
+          "latestVersion": {
+            "type": "integer",
+            "title": "Latestversion"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "origin",
+          "latestVersion",
+          "description"
+        ],
+        "title": "DatasetSummaryOut",
+        "description": "Résumé d'un jeu de données pour le catalogue."
       },
       "DemoDatasetOut": {
         "properties": {

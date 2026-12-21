@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { api } from '../../api/client'
 import type { DatasetSummary } from '../../api/types'
 import { ApiStatus, DemoNotice } from '../../components/ApiStatus'
@@ -82,6 +83,12 @@ export function DatasetsPage() {
             <div className="dataset-success badge-ok">
               <strong>{uploaded.name} importé avec succès</strong>
               <span>Version {uploaded.latestVersion} · Identifiant <code>{uploaded.id}</code></span>
+              <Link
+                className="button"
+                to={`/exploration?datasetId=${uploaded.id}&version=${uploaded.latestVersion}`}
+              >
+                Explorer
+              </Link>
             </div>
           )}
         </div>

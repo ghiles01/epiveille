@@ -1,6 +1,7 @@
 package fr.epiveille.mlclient;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import java.net.http.HttpClient;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -9,10 +10,14 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
+import org.springframework.http.MediaType;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
@@ -32,7 +37,9 @@ public class MlServiceClient {
 
     @Autowired
     public MlServiceClient(@Value("${ml-service.url}") String baseUrl) {
-        this(RestClient.builder(), baseUrl);
+        // Évite la négociation h2c qui peut faire perdre le corps multipart à Uvicorn.
+        this(RestClient.builder().requestFactory(new JdkClientHttpRequestFactory(
+            HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build())), baseUrl);
     }
 
     /** Pour les tests : le builder peut être relié à un faux ml-service (MockRestServiceServer). */
@@ -48,6 +55,18 @@ public class MlServiceClient {
                 .build())
             .retrieve()
             .body(new ParameterizedTypeReference<List<AlgorithmInfo>>() {}));
+    }
+
+    /** Transmet le fichier à ml-service en conservant son nom et son contenu binaire. */
+    public DatasetSummary uploadDataset(MultipartFile file) {
+        var parts = new LinkedMultiValueMap<String, Object>();
+        parts.add("file", file.getResource());
+        return call(() -> restClient.post()
+            .uri("/datasets")
+            .contentType(MediaType.MULTIPART_FORM_DATA)
+            .body(parts)
+            .retrieve()
+            .body(DatasetSummary.class));
     }
 
     /** Les jeux de démonstration utilisables pour l'entraînement. */

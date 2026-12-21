@@ -10,14 +10,20 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
+import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
+import org.springframework.mock.http.client.MockClientHttpRequest;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.server.ResponseStatusException;
@@ -57,6 +63,72 @@ class MlServiceClientTest {
             assertThat(algorithm.implemented()).isTrue();
             assertThat(algorithm.params().getFirst().min()).isEqualTo(10.0);
         });
+        server.verify();
+    }
+
+    /** Le client réel doit envoyer le fichier sans demander de bascule vers HTTP/2. */
+    @Test
+    void uploadDoesNotRequestProtocolUpgrade() throws IOException {
+        var local = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        var upgrade = new AtomicReference<String>();
+        var body = new AtomicReference<String>();
+        local.createContext("/datasets", exchange -> {
+            try (exchange) {
+                upgrade.set(exchange.getRequestHeaders().getFirst("Upgrade"));
+                body.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+                byte[] summary = """
+                    {"id":12,"name":"age.csv","origin":"UPLOADED","latestVersion":1,"description":"Test"}
+                    """.getBytes(StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().set("Content-Type", "application/json");
+                exchange.sendResponseHeaders(201, summary.length);
+                exchange.getResponseBody().write(summary);
+            }
+        });
+        local.start();
+        try {
+            var actual = new MlServiceClient("http://127.0.0.1:" + local.getAddress().getPort());
+            var file = new MockMultipartFile("file", "age.csv", "text/csv",
+                "age\n25".getBytes(StandardCharsets.UTF_8));
+            assertThat(actual.uploadDataset(file).id()).isEqualTo(12L);
+            assertThat(upgrade.get()).isNull();
+            assertThat(body.get()).contains("filename=\"age.csv\"", "age\n25");
+        } finally {
+            local.stop(0);
+        }
+    }
+
+    /** Le multipart garde le nom du champ, le nom du classeur et ses octets. */
+    @Test
+    void uploadForwardsBinaryFileAndReadsSummary() {
+        byte[] bytes = {80, 75, 3, 4, 0, -1, -128};
+        var file = new MockMultipartFile("file", "patients.xlsx", "application/octet-stream", bytes);
+        server.expect(requestTo("http://ml-service:8000/datasets"))
+            .andExpect(method(HttpMethod.POST))
+            .andExpect(content().contentTypeCompatibleWith(MediaType.MULTIPART_FORM_DATA))
+            .andExpect(content().string(containsString("name=\"file\"; filename=\"patients.xlsx\"")))
+            .andExpect(request -> assertThat(((MockClientHttpRequest) request).getBodyAsBytes())
+                .containsSequence(bytes))
+            .andRespond(withStatus(HttpStatusCode.valueOf(201))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body("""
+                    {"id":4257416113346783,"name":"patients.xlsx","origin":"UPLOADED",
+                     "latestVersion":1,"description":"Jeu de données importé."}
+                    """));
+
+        assertThat(client.uploadDataset(file)).isEqualTo(new DatasetSummary(
+            4257416113346783L, "patients.xlsx", DatasetSummary.Origin.UPLOADED, 1, "Jeu de données importé."));
+        server.verify();
+    }
+
+    @Test
+    void uploadRelaysValidationError() {
+        var file = new MockMultipartFile("file", "vide.csv", "text/csv", new byte[0]);
+        server.expect(requestTo("http://ml-service:8000/datasets"))
+            .andRespond(withStatus(HttpStatusCode.valueOf(422))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body("{\"detail\":\"Le fichier CSV est vide.\"}"));
+
+        assertStatus(() -> client.uploadDataset(file), 422, "Le fichier CSV est vide.");
         server.verify();
     }
 

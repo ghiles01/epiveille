@@ -44,6 +44,7 @@ class MlServiceContractTest {
         return Stream.of(
             Arguments.of(AlgorithmInfo.class, "AlgorithmOut"),
             Arguments.of(AlgorithmInfo.Param.class, "ParamOut"),
+            Arguments.of(DatasetSummary.class, "DatasetSummaryOut"),
             Arguments.of(DemoDataset.class, "DemoDatasetOut"),
             Arguments.of(TrainingRequest.class, "TrainingRequest"),
             Arguments.of(TrainingResult.class, "TrainingResult"),

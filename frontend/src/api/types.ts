@@ -21,6 +21,9 @@ export type AlgorithmParam = MlSchemas['ParamOut']
 /** Jeu de démonstration (GET /api/training/datasets). */
 export type DemoDataset = MlSchemas['DemoDatasetOut']
 
+/** Résumé d'un jeu de données importé (POST /api/datasets). */
+export type DatasetSummary = MlSchemas['DatasetSummaryOut']
+
 /** Demande d'entraînement (POST /api/training). requestedBy est rempli par le backend. */
 export type TrainingRequest = Omit<MlSchemas['TrainingRequest'], 'requestedBy'>
 

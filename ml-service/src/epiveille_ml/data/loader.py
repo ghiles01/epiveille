@@ -4,14 +4,16 @@ from __future__ import annotations
 
 import codecs
 import csv
+import re
 from pathlib import Path
 from xml.etree.ElementTree import ParseError
 from zipfile import BadZipFile
 
 import pandas as pd
 
-from epiveille_ml.core.errors import DataValidationError, NotImplementedYet
+from epiveille_ml.core.errors import DataValidationError, NotFoundError
 from epiveille_ml.data import demo
+from epiveille_ml.storage import files
 
 
 def load_dataset(ref: str) -> pd.DataFrame:
@@ -22,7 +24,23 @@ def load_dataset(ref: str) -> pd.DataFrame:
     """
     if ref.startswith(demo.PREFIX):
         return demo.load_demo(ref)
-    raise NotImplementedYet("Lecture d'un jeu importé", "lot 1")
+    if not re.fullmatch(r"ds:[1-9][0-9]*", ref):
+        raise DataValidationError("Référence invalide. Format attendu : ds:<id>.")
+    try:
+        dataset_id = int(ref[3:])
+    except ValueError as error:
+        raise DataValidationError("Identifiant trop long.") from error
+    directory = files.dataset_path(dataset_id, 1).parent
+    # Une référence sans version désigne la dernière version publiée.
+    versions = (
+        int(path.stem[1:])
+        for path in directory.glob("v*.parquet")
+        if re.fullmatch(r"v[1-9][0-9]*", path.stem) and path.is_file()
+    )
+    latest = max(versions, default=None)
+    if latest is None:
+        raise NotFoundError(f"Jeu de données {dataset_id} introuvable.")
+    return files.load_dataset(dataset_id, latest)
 
 
 def read_table(path: str, sep: str | None = None, encoding: str | None = None) -> pd.DataFrame:

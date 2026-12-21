@@ -14,6 +14,8 @@ weekly-cycle > Run) ou :
     6. Comparer les prévisions passées aux vraies valeurs, surveiller    [T10]
     7. Réentraîner si lifecycle/policy.py le demande                     [T11]
     8. Analyser : anomalies, saisons semblables, règles                  [lots 3-4]
+    Veille : collecter, classer et enregistrer les signaux extérieurs,   [T18, fait]
+       avant de prévenir le backend ; une panne n'arrête pas le cycle.
 
 Les jeux de données (table de prévision, profils et courbes de saison, événements) ne sont
 pas stockés : ils sont recalculés depuis les observations à chaque usage.
@@ -38,6 +40,7 @@ from epiveille_ml.data.epidemic import calendar
 from epiveille_ml.data.epidemic.forecast_table import TARGET
 from epiveille_ml.events import notify_backend
 from epiveille_ml.ml.forecasting.production import CHAMPION, forecast_now
+from epiveille_ml.veille.pipeline import run_veille
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -93,6 +96,7 @@ def run_cycle(
     load_observations: Callable[[date], pd.DataFrame] = load_known,
     save_forecasts: Callable[[pd.DataFrame, date, str], int] = save,
     notify: Callable[[str, dict[str, Any]], bool] = notify_backend,
+    veille: Callable[[date], dict[str, Any]] = run_veille,
     log: Any = module_log,
 ) -> dict[str, Any]:
     """Un tour du cycle. Renvoie le résumé envoyé au backend (clés en camelCase)."""
@@ -136,6 +140,13 @@ def run_cycle(
     count = save_forecasts(forecasts, as_of, model_key)
     log.info("%s prévisions enregistrées (%s, depuis %s).", count, model_key, status["lastWeek"])
 
+    # Veille (T18) : signaux extérieurs classés. Une panne n'empêche pas d'envoyer les prévisions.
+    try:
+        veille_summary = veille(as_of)
+    except Exception as error:
+        log.warning("Veille impossible (%s) : cycle poursuivi sans elle.", error)
+        veille_summary = {"error": str(error) or type(error).__name__}
+
     # 5. Le backend décide ensuite des alertes et du bulletin.
     summary = {
         "asOf": as_of.isoformat(),
@@ -147,6 +158,7 @@ def run_cycle(
         "regions": int(forecasts["region_code"].nunique()),
         "horizons": sorted(int(h) for h in forecasts["horizon"].unique()),
         "sources": sources,
+        "veille": veille_summary,
     }
     summary["backendNotified"] = notify(EVENT, summary)
     return summary

@@ -8,8 +8,9 @@ import pandas as pd
 
 from epiveille_ml.db.repositories import signals as repo
 
-MONDAY = date(2026, 12, 21)
-NEXT_MONDAY = date(2026, 12, 28)
+# Dates anciennes : la base de développement peut déjà contenir de vrais signaux récents.
+MONDAY = date(2020, 1, 6)
+NEXT_MONDAY = date(2020, 1, 13)
 
 
 def make_signals(*items: tuple[str, str | None, float]) -> pd.DataFrame:
@@ -68,7 +69,7 @@ def test_nothing_from_the_future(db_session):
     repo.save_signals(db_session, make_signals(("futur", None, 0.9)), NEXT_MONDAY, "k")
 
     assert repo.known_signals(db_session, MONDAY)["url"].tolist() == ["https://exemple.fr/a"]
-    since = repo.known_signals(db_session, NEXT_MONDAY, since=date(2026, 12, 22))
+    since = repo.known_signals(db_session, NEXT_MONDAY, since=date(2020, 1, 7))
     assert since["url"].tolist() == ["https://exemple.fr/futur"]
 
 

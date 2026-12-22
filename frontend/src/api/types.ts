@@ -30,6 +30,11 @@ export type ColumnProfile = MlSchemas['ColumnProfileOut']
 export type NumericStatistics = MlSchemas['NumericStatisticsOut']
 export type CategoricalStatistics = MlSchemas['CategoricalStatisticsOut']
 
+/** Simulation d'une recette (POST /api/preprocessing/preview). */
+export type PreviewRequest = MlSchemas['PreviewRequest']
+export type PreviewResult = MlSchemas['PreviewOut']
+export type PreviewTable = MlSchemas['PreviewTableOut']
+
 /** Demande d'entraînement (POST /api/training). requestedBy est rempli par le backend. */
 export type TrainingRequest = Omit<MlSchemas['TrainingRequest'], 'requestedBy'>
 

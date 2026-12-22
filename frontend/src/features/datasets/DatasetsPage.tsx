@@ -89,6 +89,9 @@ export function DatasetsPage() {
               >
                 Explorer
               </Link>
+              <Link to={`/preprocessing?datasetId=${uploaded.id}&version=${uploaded.latestVersion}`}>
+                Prétraiter
+              </Link>
             </div>
           )}
         </div>

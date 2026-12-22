@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link } from 'react-router'
 import type {
   CategoricalStatistics,
   ColumnProfile,
@@ -8,6 +8,7 @@ import type {
 } from '../../api/types'
 import { ApiStatus } from '../../components/ApiStatus'
 import { DataTable } from '../../components/DataTable'
+import { DatasetSelection } from '../../components/forms/DatasetSelection'
 import { PagePlaceholder } from '../../components/layout/PagePlaceholder'
 import { useApi } from '../../hooks/useApi'
 
@@ -26,51 +27,20 @@ function format(value: number | null) {
 }
 
 export function ExplorationPage() {
-  const [params, setParams] = useSearchParams()
-  const datasetId = params.get('datasetId') ?? ''
-  const version = params.get('version') ?? '1'
-  const selected = params.has('datasetId') || params.has('version')
-  const valid = /^[1-9]\d*$/.test(datasetId) && Number.isSafeInteger(Number(datasetId))
-    && /^[1-9]\d*$/.test(version) && Number(version) <= 2147483647
-
   return (
     <PagePlaceholder
       title="Exploration"
       description="Profil du jeu de données, statistiques, graphiques, corrélations et avertissements automatiques."
       lot="lot 1"
     >
-      <form
-        className="card profile-selection"
-        key={params.toString()}
-        onSubmit={(event) => {
-          event.preventDefault()
-          const form = new FormData(event.currentTarget)
-          setParams({ datasetId: String(form.get('datasetId')).trim(), version: String(form.get('version')) })
-        }}
-      >
-        <label className="field">
-          Identifiant du jeu de données
-          <input name="datasetId" inputMode="numeric" required defaultValue={datasetId} />
-        </label>
-        <label className="field">
-          Version
-          <input name="version" type="number" min="1" required defaultValue={version} />
-        </label>
-        <button type="submit">Afficher le profil</button>
-        <Link to="/datasets">Importer un fichier</Link>
-      </form>
-      {!selected ? (
-        <p className="muted">Importez un fichier puis cliquez sur « Explorer », ou saisissez son identifiant.</p>
-      ) : valid ? (
-        <ProfileView key={`${datasetId}-${version}`} datasetId={datasetId} version={version} />
-      ) : (
-        <p className="api-error" role="alert">Vérifiez l’identifiant et la version du jeu de données.</p>
-      )}
+      <DatasetSelection action="Afficher le profil">
+        {(selection) => <ProfileView {...selection} />}
+      </DatasetSelection>
     </PagePlaceholder>
   )
 }
 
-function ProfileView({ datasetId, version }: { datasetId: string; version: string }) {
+function ProfileView({ datasetId, version }: { datasetId: number; version: number }) {
   const { data, loading, error } = useApi<ProfileResult>(`/datasets/${datasetId}/profile?version=${version}`)
   const [view, setView] = useState<'profile' | 'statistics'>('profile')
   if (!data) return <ApiStatus loading={loading} error={error} />
@@ -78,7 +48,12 @@ function ProfileView({ datasetId, version }: { datasetId: string; version: strin
   const { profile, warnings } = data
   return (
     <div className="profile-results">
-      <h2>Jeu de données {datasetId} · Version {version}</h2>
+      <div className="workshop-heading">
+        <h2>Jeu de données {datasetId} · Version {version}</h2>
+        <Link className="button" to={`/preprocessing?datasetId=${datasetId}&version=${version}`}>
+          Prétraiter ce jeu
+        </Link>
+      </div>
       <div className="metrics">
         <div className="metric">
           <span className="metric-label">Lignes</span>

@@ -829,6 +829,123 @@
   color: var(--encre);
 }
 
+/* ---------- Atelier de prétraitement ---------- */
+
+.workshop-heading,
+.recipe-row,
+.recipe-controls,
+.recipe-columns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.workshop-heading {
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+
+.workshop-heading h2,
+.workshop-heading h3 {
+  margin: 0;
+}
+
+.recipe-editor,
+.recipe-list {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  list-style: none;
+}
+
+.recipe-legend {
+  font-weight: 600;
+  color: var(--encre);
+  margin-bottom: 0.75rem;
+}
+
+.recipe-step {
+  margin-bottom: 1rem;
+  border-left: 4px solid var(--principal);
+}
+
+.recipe-number {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--principal-clair);
+  color: var(--principal-fonce);
+  margin-right: 0.35rem;
+}
+
+.recipe .form-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  align-items: start;
+}
+
+.recipe .field {
+  min-width: 0;
+}
+
+.recipe-columns {
+  max-height: 9rem;
+  overflow-y: auto;
+  gap: 0.35rem;
+  padding: 0.25rem;
+}
+
+.recipe-columns button,
+.recipe-controls button {
+  border: 1px solid var(--bord);
+  background: var(--surface);
+  padding: 0.35rem 0.65rem;
+  font-size: 0.875rem;
+  color: var(--principal-fonce);
+  overflow-wrap: anywhere;
+}
+
+.recipe-controls .recipe-remove {
+  color: var(--erreur);
+}
+
+.recipe-controls button:enabled:hover,
+.recipe-columns button:enabled:hover,
+.recipe-columns button[aria-pressed='true'] {
+  background: var(--principal-clair);
+  border-color: currentColor;
+}
+
+.recipe-row {
+  align-items: end;
+  gap: 1rem;
+}
+
+.recipe-add .field {
+  flex: 1 1 18rem;
+}
+
+.recipe-add p {
+  margin-bottom: 0;
+}
+
+.recipe-run {
+  margin-top: 1.25rem;
+}
+
+.recipe-preview .metrics {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  overflow-wrap: anywhere;
+}
+
+.recipe-preview .table {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
 .confusion caption {
   caption-side: bottom;
   text-align: left;

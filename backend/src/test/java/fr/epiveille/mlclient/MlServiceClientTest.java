@@ -271,6 +271,46 @@ class MlServiceClientTest {
     }
 
     @Test
+    void previewPreservesRecipeAndMixedCells() {
+        var step = new PreviewRequest.Step("impute", Map.of("columns", "âge", "strategy", "median"));
+        var request = new PreviewRequest(12L, 2, new PreviewRequest.Recipe(List.of(step)), 1);
+        server.expect(requestTo("http://ml-service:8000/preprocessing/preview"))
+            .andExpect(method(HttpMethod.POST))
+            .andExpect(content().json("""
+                {"datasetId":12,"version":2,"rows":1,"recipe":{"steps":[
+                  {"key":"impute","params":{"columns":"âge","strategy":"median"}}]}}
+                """))
+            .andRespond(withSuccess("""
+                {"before":{"rowCount":3,"columnCount":3,"missingCount":1,
+                           "columns":["âge","code","actif"],"rows":[[null,"01",true]]},
+                 "after":{"rowCount":3,"columnCount":3,"missingCount":0,
+                          "columns":["âge","code","actif"],"rows":[[25.5,"01",true]]}}
+                """, MediaType.APPLICATION_JSON));
+
+        var result = client.preview(request);
+        assertThat(result.before().missingCount()).isEqualTo(1);
+        assertThat(result.before().rows().getFirst()).containsExactly(null, "01", true);
+        assertThat(result.after().columns()).containsExactly("âge", "code", "actif");
+        assertThat(result.after().rows().getFirst()).containsExactly(25.5, "01", true);
+        server.verify();
+    }
+
+    @Test
+    void previewLeavesDefaultsToPythonAndRelaysValidationErrors() {
+        var recipe = new PreviewRequest.Recipe(List.of(new PreviewRequest.Step("scale", null)));
+        var request = new PreviewRequest(12L, 1, recipe, null);
+        server.expect(requestTo("http://ml-service:8000/preprocessing/preview"))
+            .andExpect(content().string(not(containsString("rows"))))
+            .andExpect(content().string(not(containsString("params"))))
+            .andRespond(withStatus(HttpStatusCode.valueOf(422)).contentType(MediaType.APPLICATION_JSON)
+                .body("""
+                    {"detail":"Aucune colonne numérique."}
+                    """));
+        assertStatus(() -> client.preview(request), 422, "Aucune colonne numérique.");
+        server.verify();
+    }
+
+    @Test
     void emptyFieldsAreNotSent() {
         // testSize vaut null : il n'est pas envoyé, ml-service applique sa valeur par défaut.
         server.expect(requestTo("http://ml-service:8000/training"))

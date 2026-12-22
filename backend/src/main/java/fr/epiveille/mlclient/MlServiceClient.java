@@ -116,6 +116,15 @@ public class MlServiceClient {
             .body(new ParameterizedTypeReference<List<DemoDataset>>() {}));
     }
 
+    /** Demande un aperçu temporaire du prétraitement à ml-service. */
+    public PreviewResult preview(PreviewRequest request) {
+        return call(() -> restClient.post()
+            .uri("/preprocessing/preview")
+            .body(request)
+            .retrieve()
+            .body(PreviewResult.class));
+    }
+
     /** Entraîne un modèle. La réponse arrive quand le calcul est terminé. */
     public TrainingResult train(TrainingRequest request) {
         return call(() -> restClient.post()

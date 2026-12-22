@@ -672,6 +672,46 @@ export interface components {
             help: string;
         };
         /**
+         * PreviewOut
+         * @description Aperçu de la version originale et du résultat temporaire de la recette.
+         */
+        PreviewOut: {
+            before: components["schemas"]["PreviewTableOut"];
+            after: components["schemas"]["PreviewTableOut"];
+        };
+        /**
+         * PreviewRequest
+         * @description La limite de lignes porte uniquement sur l'affichage.
+         */
+        PreviewRequest: {
+            /** Datasetid */
+            datasetId: number;
+            /** Version */
+            version: number;
+            recipe: components["schemas"]["RecipeIn"];
+            /**
+             * Rows
+             * @default 20
+             */
+            rows: number;
+        };
+        /**
+         * PreviewTableOut
+         * @description Effectifs du tableau complet et premières lignes dans l'ordre des colonnes.
+         */
+        PreviewTableOut: {
+            /** Rowcount */
+            rowCount: number;
+            /** Columncount */
+            columnCount: number;
+            /** Missingcount */
+            missingCount: number;
+            /** Columns */
+            columns: string[];
+            /** Rows */
+            rows: (string | number | boolean | null)[][];
+        };
+        /**
          * ProfileOut
          * @description Résultats de l'exploration d'une version du jeu de données.
          */
@@ -683,6 +723,26 @@ export interface components {
             };
             /** Warnings */
             warnings: components["schemas"]["WarningOut"][];
+        };
+        /**
+         * RecipeIn
+         * @description Étapes dans leur ordre d'exécution.
+         */
+        RecipeIn: {
+            /** Steps */
+            steps: components["schemas"]["RecipeStepIn"][];
+        };
+        /**
+         * RecipeStepIn
+         * @description Clé du registre et paramètres de l'étape, sans état appris.
+         */
+        RecipeStepIn: {
+            /** Key */
+            key: string;
+            /** Params */
+            params?: {
+                [key: string]: string | number | boolean | null;
+            };
         };
         /** RegionValueOut */
         RegionValueOut: {
@@ -1076,9 +1136,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
+                "application/json": components["schemas"]["PreviewRequest"];
             };
         };
         responses: {
@@ -1088,9 +1146,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["PreviewOut"];
                 };
             };
             /** @description Validation Error */

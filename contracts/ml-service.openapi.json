@@ -395,9 +395,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "type": "object",
-                "title": "Body"
+                "$ref": "#/components/schemas/PreviewRequest"
               }
             }
           },
@@ -409,9 +407,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "type": "object",
-                  "title": "Response Preview Preprocessing Preview Post"
+                  "$ref": "#/components/schemas/PreviewOut"
                 }
               }
             }
@@ -1753,6 +1749,114 @@
         ],
         "title": "ParamOut"
       },
+      "PreviewOut": {
+        "properties": {
+          "before": {
+            "$ref": "#/components/schemas/PreviewTableOut"
+          },
+          "after": {
+            "$ref": "#/components/schemas/PreviewTableOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "before",
+          "after"
+        ],
+        "title": "PreviewOut",
+        "description": "Aperçu de la version originale et du résultat temporaire de la recette."
+      },
+      "PreviewRequest": {
+        "properties": {
+          "datasetId": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Datasetid"
+          },
+          "version": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Version"
+          },
+          "recipe": {
+            "$ref": "#/components/schemas/RecipeIn"
+          },
+          "rows": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Rows",
+            "default": 20
+          }
+        },
+        "type": "object",
+        "required": [
+          "datasetId",
+          "version",
+          "recipe"
+        ],
+        "title": "PreviewRequest",
+        "description": "La limite de lignes porte uniquement sur l'affichage."
+      },
+      "PreviewTableOut": {
+        "properties": {
+          "rowCount": {
+            "type": "integer",
+            "title": "Rowcount"
+          },
+          "columnCount": {
+            "type": "integer",
+            "title": "Columncount"
+          },
+          "missingCount": {
+            "type": "integer",
+            "title": "Missingcount"
+          },
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Columns"
+          },
+          "rows": {
+            "items": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rowCount",
+          "columnCount",
+          "missingCount",
+          "columns",
+          "rows"
+        ],
+        "title": "PreviewTableOut",
+        "description": "Effectifs du tableau complet et premières lignes dans l'ordre des colonnes."
+      },
       "ProfileOut": {
         "properties": {
           "profile": {
@@ -1788,6 +1892,61 @@
         ],
         "title": "ProfileOut",
         "description": "Résultats de l'exploration d'une version du jeu de données."
+      },
+      "RecipeIn": {
+        "properties": {
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/RecipeStepIn"
+            },
+            "type": "array",
+            "title": "Steps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "steps"
+        ],
+        "title": "RecipeIn",
+        "description": "Étapes dans leur ordre d'exécution."
+      },
+      "RecipeStepIn": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Key"
+          },
+          "params": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Params"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key"
+        ],
+        "title": "RecipeStepIn",
+        "description": "Clé du registre et paramètres de l'étape, sans état appris."
       },
       "RegionValueOut": {
         "properties": {

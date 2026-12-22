@@ -11,6 +11,7 @@ import { DataTable } from '../../components/DataTable'
 import { DatasetSelection } from '../../components/forms/DatasetSelection'
 import { PagePlaceholder } from '../../components/layout/PagePlaceholder'
 import { useApi } from '../../hooks/useApi'
+import { Charts, Correlations } from './Visualizations'
 
 const typeLabels: Record<ColumnProfile['type'], string> = {
   number: 'Numérique',
@@ -42,7 +43,7 @@ export function ExplorationPage() {
 
 function ProfileView({ datasetId, version }: { datasetId: number; version: number }) {
   const { data, loading, error } = useApi<ProfileResult>(`/datasets/${datasetId}/profile?version=${version}`)
-  const [view, setView] = useState<'profile' | 'statistics'>('profile')
+  const [view, setView] = useState<'profile' | 'statistics' | 'charts' | 'correlations'>('profile')
   if (!data) return <ApiStatus loading={loading} error={error} />
 
   const { profile, warnings } = data
@@ -88,8 +89,10 @@ function ProfileView({ datasetId, version }: { datasetId: number; version: numbe
       <div className="segmented" role="group" aria-label="Vue du jeu de données">
         <button aria-pressed={view === 'profile'} onClick={() => setView('profile')}>Profil</button>
         <button aria-pressed={view === 'statistics'} onClick={() => setView('statistics')}>Statistiques</button>
+        <button aria-pressed={view === 'charts'} onClick={() => setView('charts')}>Graphiques</button>
+        <button aria-pressed={view === 'correlations'} onClick={() => setView('correlations')}>Corrélations</button>
       </div>
-      {view === 'profile' ? (
+      {view === 'profile' && (
         <DataTable
           rows={profile.columns}
           rowKey={(column) => column.name}
@@ -102,9 +105,10 @@ function ProfileView({ datasetId, version }: { datasetId: number; version: numbe
             { header: 'Valeurs répétées', render: (c) => format(c.duplicateCount) },
           ]}
         />
-      ) : (
-        <Statistics statistics={data.statistics} />
       )}
+      {view === 'statistics' && <Statistics statistics={data.statistics} />}
+      {view === 'charts' && <Charts datasetId={datasetId} version={version} columns={profile.columns} />}
+      {view === 'correlations' && <Correlations datasetId={datasetId} version={version} columns={profile.columns} />}
     </div>
   )
 }

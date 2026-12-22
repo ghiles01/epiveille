@@ -29,6 +29,9 @@ export type ProfileResult = MlSchemas['ProfileOut']
 export type ColumnProfile = MlSchemas['ColumnProfileOut']
 export type NumericStatistics = MlSchemas['NumericStatisticsOut']
 export type CategoricalStatistics = MlSchemas['CategoricalStatisticsOut']
+export type ChartResult = MlSchemas['ChartOut']
+export type CorrelationMatrix = MlSchemas['CorrelationMatrixOut']
+export type TargetCorrelations = MlSchemas['TargetCorrelationsOut']
 
 /** Simulation d'une recette (POST /api/preprocessing/preview). */
 export type PreviewRequest = MlSchemas['PreviewRequest']

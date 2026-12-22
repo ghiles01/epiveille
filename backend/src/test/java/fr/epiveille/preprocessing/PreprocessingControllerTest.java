@@ -1,5 +1,6 @@
 package fr.epiveille.preprocessing;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -16,12 +17,14 @@ import fr.epiveille.mlclient.PreviewRequest;
 import fr.epiveille.mlclient.PreviewResult;
 import fr.epiveille.support.TestUsers;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -96,6 +99,70 @@ class PreprocessingControllerTest {
             .andExpect(jsonPath("$.after.rows[0][0]").value("01"))
             .andExpect(jsonPath("$.after.rows[0][1]").value(0.5))
             .andExpect(jsonPath("$.after.rows[0][2]").value(true));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"null", "3.5", "\"3\""})
+    void explicitNullAndNonIntegerRowLimitsAreRejected(String rows) throws Exception {
+        mvc.perform(post(PREVIEW).with(TestUsers.user()).contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"datasetId":12,"version":1,"recipe":{"steps":[]},"rows":%s}
+                    """.formatted(rows)))
+            .andExpect(status().is(422))
+            .andExpect(jsonPath("$.message").value(containsString("rows")));
+        verifyNoInteractions(ml);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"null", "[]"})
+    void explicitNullAndNonObjectParamsAreRejectedEvenAfterAValidStep(String params) throws Exception {
+        mvc.perform(post(PREVIEW).with(TestUsers.user()).contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"datasetId":12,"version":1,"rows":3,"recipe":{"steps":[
+                      {"key":"impute","params":{}},{"key":"scale","params":%s}
+                    ]}}
+                    """.formatted(params)))
+            .andExpect(status().is(422))
+            .andExpect(jsonPath("$.message").value(containsString("params")));
+        verifyNoInteractions(ml);
+    }
+
+    @Test
+    void omittedFieldsEmptyParamsAndNullIndividualSettingsAreAllowed() throws Exception {
+        var steps = List.of(
+            new PreviewRequest.Step("impute", null),
+            new PreviewRequest.Step("scale", Map.of()),
+            new PreviewRequest.Step("one_hot", Collections.singletonMap("columns", null)));
+        var request = new PreviewRequest(12L, 1, new PreviewRequest.Recipe(steps), null);
+        var table = new PreviewResult.Table(1, 1, 0, List.of("x"), List.of(List.of(1)));
+        given(ml.preview(request)).willReturn(new PreviewResult(table, table));
+        mvc.perform(post(PREVIEW).with(TestUsers.user()).contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"datasetId":12,"version":1,"recipe":{"steps":[
+                      {"key":"impute"},{"key":"scale","params":{}},{"key":"one_hot","params":{"columns":null}}
+                    ]}}
+                    """))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.after.rowCount").value(1));
+    }
+
+    @Test
+    void invalidRecipeShapeReturnsValidationError() throws Exception {
+        mvc.perform(post(PREVIEW).with(TestUsers.user()).contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"datasetId":12,"version":1,"recipe":{"steps":"impute"}}
+                    """))
+            .andExpect(status().is(422))
+            .andExpect(jsonPath("$.message").isNotEmpty());
+        verifyNoInteractions(ml);
+    }
+
+    @Test
+    void malformedJsonStillReturnsBadRequest() throws Exception {
+        mvc.perform(post(PREVIEW).with(TestUsers.user()).contentType(MediaType.APPLICATION_JSON)
+                .content("{"))
+            .andExpect(status().isBadRequest());
+        verifyNoInteractions(ml);
     }
 
     @ParameterizedTest

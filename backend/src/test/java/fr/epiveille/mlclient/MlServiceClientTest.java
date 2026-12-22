@@ -14,6 +14,7 @@ import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
@@ -292,6 +293,23 @@ class MlServiceClientTest {
         assertThat(result.before().rows().getFirst()).containsExactly(null, "01", true);
         assertThat(result.after().columns()).containsExactly("âge", "code", "actif");
         assertThat(result.after().rows().getFirst()).containsExactly(25.5, "01", true);
+        server.verify();
+    }
+
+    @Test
+    void previewKeepsNullValuesInsideParams() {
+        var step = new PreviewRequest.Step("impute", Collections.singletonMap("columns", null));
+        var request = new PreviewRequest(12L, 1, new PreviewRequest.Recipe(List.of(step)), 3);
+        server.expect(requestTo("http://ml-service:8000/preprocessing/preview"))
+            .andExpect(content().json("""
+                {"datasetId":12,"version":1,"rows":3,"recipe":{"steps":[
+                  {"key":"impute","params":{"columns":null}}]}}
+                """))
+            .andRespond(withSuccess("""
+                {"before":{"rowCount":1,"columnCount":1,"missingCount":0,"columns":["x"],"rows":[[1]]},
+                 "after":{"rowCount":1,"columnCount":1,"missingCount":0,"columns":["x"],"rows":[[1]]}}
+                """, MediaType.APPLICATION_JSON));
+        client.preview(request);
         server.verify();
     }
 

@@ -10,6 +10,7 @@ from epiveille_ml.api.errors import install_error_handlers
 from epiveille_ml.api.routers import (
     algorithms,
     analyses,
+    datasets,
     explain,
     forecasts,
     jobs,
@@ -42,6 +43,7 @@ install_error_handlers(app)
 
 for module in (
     algorithms,
+    datasets,
     profile,
     preprocessing,
     analyses,

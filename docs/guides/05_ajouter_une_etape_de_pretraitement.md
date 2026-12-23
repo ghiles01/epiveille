@@ -5,8 +5,7 @@ colonne texte, mettre à l'échelle… Les étapes s'enchaînent dans une **rece
 (`preprocessing/recipe.py`), enregistrée avec le modèle pour être rejouée à l'identique.
 
 Les étapes sont rangées par catégorie dans `ml-service/src/epiveille_ml/preprocessing/steps/`
-(`missing.py`, `encoding.py`, `scaling.py`, `outliers.py`…). Elles sont toutes déjà déclarées :
-il reste à les coder.
+(`missing.py`, `encoding.py`, `scaling.py`, `outliers.py`…).
 
 ## La règle d'or : apprendre sur l'entraînement seulement
 
@@ -22,7 +21,7 @@ valeurs : les mesures du modèle seraient trop optimistes. C'est la fuite de don
 
 ## Exemple : remplir les valeurs manquantes
 
-Déclaration actuelle dans `steps/missing.py` :
+Voici la déclaration initiale de l'étape, avant son implémentation dans `steps/missing.py`.
 
 ```python
 @register(
@@ -40,7 +39,8 @@ def impute(**params: Any) -> Any:
     raise NotImplementedYet("Remplir les valeurs manquantes", "lot 2")
 ```
 
-Version codée (pour `mean`, `median` et `most_frequent`) :
+L'exemple simplifié ci-dessous se limite à `mean`, `median` et `most_frequent`.
+Le fichier du projet prend aussi en charge `knn` et `ffill`.
 
 ```python
 from epiveille_ml.core.errors import NotImplementedYet
@@ -78,7 +78,7 @@ class _Impute(BaseStep):
 @register(
     "preprocessing",
     "impute",
-    ...                       # déclaration inchangée
+    ...,                      # déclaration inchangée
     implemented=True,
 )
 def impute(**params: Any) -> Any:
@@ -106,11 +106,49 @@ recipe = Recipe([
 ])
 recipe.fit(train)                    # apprend sur l'entraînement
 test_ready = recipe.transform(test)  # applique au test, sans réapprendre
-recipe.to_dict()                     # forme JSON, enregistrée avec le modèle
+recipe.to_dict()                     # configuration sérialisable en JSON
 ```
 
 Les clés disponibles : http://localhost:8000/algorithms?family=preprocessing, ou la page
 **Prétraitement** de l'interface.
+
+Même une recette vide renvoie une copie du tableau. Si vous modifiez les étapes ou leurs
+paramètres après l'apprentissage, relancez `fit` ou `fit_resample` avant tout nouveau `transform`.
+
+## Équilibrer les classes à l'entraînement
+
+Séparez les données avant d'apprendre la recette. Dans cet exemple, seule la variable
+`x` est imputée. La cible de classification `y` sert à équilibrer les classes.
+
+```python
+import pandas as pd
+
+from epiveille_ml.preprocessing.recipe import Recipe, RecipeStep
+
+train = pd.DataFrame({"x": [1, None, 3, 5], "y": ["A", "A", "A", "B"]})
+test = pd.DataFrame({"x": [None, 10, 20], "y": ["A", "A", "B"]})
+recipe = Recipe([
+    RecipeStep("impute", {"columns": "x", "strategy": "median"}),
+    RecipeStep("balance", {"method": "oversample", "target": "y"}),
+])
+
+train_ready = recipe.fit_resample(train)
+test_ready = recipe.transform(test)
+
+assert train_ready["y"].value_counts().to_dict() == {"A": 3, "B": 3}
+assert test_ready["y"].equals(test["y"])
+assert test_ready["x"].tolist() == [3, 10, 20]
+```
+
+`fit_resample(train)` apprend les étapes dans l'ordre et renvoie le tableau équilibré.
+`fit(train)` renvoie la recette. Un appel ultérieur à `transform(train)` ne reproduit
+pas l'équilibrage, car `transform` ignore toujours le rééchantillonnage. Utilisez
+`transform` pour le test et les nouvelles observations.
+
+`to_dict()` conserve les clés et les paramètres des étapes. Pour retrouver la médiane
+de l'exemple après un chargement avec `Recipe.from_dict(...)`, il faut réapprendre la
+recette sur l'entraînement. Pour prédire directement, conservez la recette apprise
+avec le modèle.
 
 ## Tester
 

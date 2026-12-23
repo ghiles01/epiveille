@@ -61,7 +61,8 @@ def test_training_without_mlflow_says_so(client, tracking, monkeypatch):
     assert "MLflow" in body["trackingWarning"]
 
 
-def test_errors_have_a_detail_message(client):
+def test_errors_have_a_detail_message(client, tmp_path, monkeypatch):
+    monkeypatch.setattr("epiveille_ml.storage.files.storage_root", lambda: tmp_path)
     cases = [
         ({"params": {"n_estimators": 5}}, 422, "au moins 10"),
         ({"testSize": 0.9}, 422, "testSize : "),
@@ -69,7 +70,7 @@ def test_errors_have_a_detail_message(client):
         ({"algorithm": "svm"}, 422, "Réglages inconnus"),
         ({"algorithm": "xgboost"}, 404, "Algorithme inconnu"),
         ({"dataset": "demo:titanic"}, 404, "Jeu de démonstration inconnu"),
-        ({"dataset": "ds:3"}, 501, "lot 1"),
+        ({"dataset": "ds:3"}, 404, "Jeu de données 3 introuvable"),
     ]
     for change, status, message in cases:
         response = client.post("/training", json={**BREAST_CANCER, **change})

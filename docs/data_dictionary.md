@@ -257,4 +257,6 @@ Tables prévues ensuite :
 
 Rangés sous `STORAGE_DIR` (par défaut `/data/storage`), toujours à travers `storage/files.py`.
 Exemple : une version d'un jeu de données est dans `datasets/<id>/v<version>.parquet`.
-Le volume Docker pour ce dossier reste à ajouter (lot 1).
+Le volume Docker `ml-storage` est monté dans `/data/storage` pour `ml-service` et le
+`worker`. Les fichiers sont conservés lors de la recréation des conteneurs.
+La commande `docker compose down -v` supprime les volumes du projet et leurs données.

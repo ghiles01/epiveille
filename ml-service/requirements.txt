@@ -3,6 +3,7 @@
 
 # API
 fastapi>=0.115
+python-multipart>=0.0.20
 uvicorn[standard]>=0.30
 pydantic-settings>=2.4
 httpx>=0.27
@@ -18,7 +19,11 @@ alembic>=1.13
 # Calcul
 numpy>=2.0
 pandas>=2.2
+pyarrow>=19.0.0
+openpyxl>=3.1.5
+pandera[pandas]>=0.24.0
 scikit-learn>=1.5
+imbalanced-learn>=0.14.1
 # Modèle de prévision par quantiles (T2)
 lightgbm>=4.5
 

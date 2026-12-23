@@ -21,6 +21,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/datasets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload
+         * @description Valide le fichier et enregistre la première version du jeu de données.
+         */
+        post: operations["upload_datasets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/datasets/{dataset_id}/versions/{version}/profile": {
         parameters: {
             query?: never;
@@ -31,7 +51,83 @@ export interface paths {
         /** Profile */
         get: operations["profile_datasets__dataset_id__versions__version__profile_get"];
         put?: never;
-        post?: never;
+        /**
+         * Filtered Profile
+         * @description Calcule profil, statistiques et avertissements sur les lignes sélectionnées.
+         */
+        post: operations["filtered_profile_datasets__dataset_id__versions__version__profile_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/versions/{version}/charts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Charts
+         * @description Prépare les données du graphique pour les colonnes choisies.
+         */
+        get: operations["charts_datasets__dataset_id__versions__version__charts_get"];
+        put?: never;
+        /**
+         * Filtered Chart
+         * @description Filtre avant le calcul des points, des intervalles ou des effectifs.
+         */
+        post: operations["filtered_chart_datasets__dataset_id__versions__version__charts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/versions/{version}/correlations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Correlations
+         * @description Calcule les corrélations entre les colonnes numériques.
+         */
+        get: operations["correlations_datasets__dataset_id__versions__version__correlations_get"];
+        put?: never;
+        /**
+         * Filtered Correlations
+         * @description Calcule les coefficients et effectifs communs après filtrage.
+         */
+        post: operations["filtered_correlations_datasets__dataset_id__versions__version__correlations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/datasets/{dataset_id}/versions/{version}/correlations/target": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Correlations With Target
+         * @description Calcule les corrélations de Pearson avec la cible choisie.
+         */
+        get: operations["correlations_with_target_datasets__dataset_id__versions__version__correlations_target_get"];
+        put?: never;
+        /**
+         * Filtered Target
+         * @description Calcule les corrélations à la cible sur la sélection.
+         */
+        post: operations["filtered_target_datasets__dataset_id__versions__version__correlations_target_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -294,6 +390,176 @@ export interface components {
             /** Target */
             target?: string | null;
         };
+        /** BarChartOut */
+        BarChartOut: {
+            /** X */
+            x: string;
+            /** Y */
+            y: string | null;
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "bar";
+            /** Data */
+            data: components["schemas"]["BarOut"][];
+        };
+        /** BarOut */
+        BarOut: {
+            /** Label */
+            label: string;
+            /** Count */
+            count: number;
+            /** Percentage */
+            percentage: number;
+        };
+        /** Body_upload_datasets_post */
+        Body_upload_datasets_post: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+        };
+        /**
+         * BoxplotDataOut
+         * @description Quartiles, écart interquartile, moustaches et valeurs atypiques.
+         */
+        BoxplotDataOut: {
+            /** Q1 */
+            q1: number;
+            /** Median */
+            median: number;
+            /** Q3 */
+            q3: number;
+            /** Iqr */
+            iqr: number;
+            /** Lowerwhisker */
+            lowerWhisker: number;
+            /** Upperwhisker */
+            upperWhisker: number;
+            /** Outliers */
+            outliers: number[];
+        };
+        /** BoxplotOut */
+        BoxplotOut: {
+            /** X */
+            x: string;
+            /** Y */
+            y: string | null;
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "boxplot";
+            data: components["schemas"]["BoxplotDataOut"];
+        };
+        /**
+         * CategoricalStatisticsOut
+         * @description Modes et fréquences d'une colonne catégorielle ou booléenne.
+         */
+        CategoricalStatisticsOut: {
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "category" | "boolean";
+            /** Count */
+            count: number;
+            /** Mode */
+            mode: string[];
+            /** Frequencies */
+            frequencies: components["schemas"]["FrequencyOut"][];
+        };
+        ChartOut: components["schemas"]["HistogramOut"] | components["schemas"]["BoxplotOut"] | components["schemas"]["ScatterOut"] | components["schemas"]["BarChartOut"] | components["schemas"]["TimeSeriesOut"] | components["schemas"]["MapOut"];
+        /**
+         * ColumnProfileOut
+         * @description Type et qualité des valeurs d'une colonne.
+         */
+        ColumnProfileOut: {
+            /** Name */
+            name: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "number" | "category" | "boolean" | "date" | "text";
+            /** Missingcount */
+            missingCount: number;
+            /** Missingpercentage */
+            missingPercentage: number;
+            /** Uniquecount */
+            uniqueCount: number;
+            /** Duplicatecount */
+            duplicateCount: number;
+        };
+        /**
+         * ContainsFilter
+         * @description Recherche textuelle littérale.
+         */
+        ContainsFilter: {
+            /** Column */
+            column: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operator: "contains";
+            /** Value */
+            value: string;
+        };
+        /**
+         * CorrelationMatrixOut
+         * @description Coefficients et effectifs communs dans l'ordre des colonnes numériques.
+         */
+        CorrelationMatrixOut: {
+            method: components["schemas"]["CorrelationMethod"];
+            /** Columns */
+            columns: string[];
+            /** Matrix */
+            matrix: (number | null)[][];
+            /** Counts */
+            counts: number[][];
+        };
+        /** @enum {string} */
+        CorrelationMethod: "pearson" | "spearman";
+        /**
+         * DatasetProfileOut
+         * @description Dimensions et qualité du tableau, avec le détail par colonne.
+         */
+        DatasetProfileOut: {
+            /** Rowcount */
+            rowCount: number;
+            /** Columncount */
+            columnCount: number;
+            /** Missingcount */
+            missingCount: number;
+            /** Missingpercentage */
+            missingPercentage: number;
+            /** Duplicaterows */
+            duplicateRows: number;
+            /** Columns */
+            columns: components["schemas"]["ColumnProfileOut"][];
+        };
+        /**
+         * DatasetSummaryOut
+         * @description Résumé d'un jeu de données pour le catalogue.
+         */
+        DatasetSummaryOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /**
+             * Origin
+             * @enum {string}
+             */
+            origin: "UPLOADED" | "COLLECTED";
+            /** Latestversion */
+            latestVersion: number;
+            /** Description */
+            description: string;
+        };
         /** DemoDatasetOut */
         DemoDatasetOut: {
             /** Ref */
@@ -323,10 +589,56 @@ export interface components {
             /** Importance */
             importance: number;
         };
+        /**
+         * FilterRequest
+         * @description Critères cumulés sur la version demandée. Une liste vide conserve toutes les lignes.
+         */
+        FilterRequest: {
+            /** Filters */
+            filters: (components["schemas"]["RangeFilter"] | components["schemas"]["SelectionFilter"] | components["schemas"]["ValueFilter"] | components["schemas"]["ContainsFilter"])[];
+        };
+        /**
+         * FrequencyOut
+         * @description Effectif et pourcentage parmi les observations renseignées.
+         */
+        FrequencyOut: {
+            /** Value */
+            value: string;
+            /** Count */
+            count: number;
+            /** Percentage */
+            percentage: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * HistogramBinOut
+         * @description Bornes et effectif d'un intervalle.
+         */
+        HistogramBinOut: {
+            /** Lower */
+            lower: number;
+            /** Upper */
+            upper: number;
+            /** Count */
+            count: number;
+        };
+        /** HistogramOut */
+        HistogramOut: {
+            /** X */
+            x: string;
+            /** Y */
+            y: string | null;
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "histogram";
+            /** Data */
+            data: components["schemas"]["HistogramBinOut"][];
         };
         /** JobOut */
         JobOut: {
@@ -334,6 +646,47 @@ export interface components {
             jobId: string;
             /** Status */
             status: string;
+        };
+        /** MapOut */
+        MapOut: {
+            /** X */
+            x: string;
+            /** Y */
+            y: string | null;
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "map";
+            /** Data */
+            data: components["schemas"]["RegionValueOut"][];
+        };
+        /**
+         * NumericStatisticsOut
+         * @description Statistiques numériques, avec null pour les mesures indéfinies.
+         */
+        NumericStatisticsOut: {
+            /**
+             * Type
+             * @constant
+             */
+            type: "number";
+            /** Count */
+            count: number;
+            /** Mean */
+            mean: number | null;
+            /** Median */
+            median: number | null;
+            /** Q1 */
+            q1: number | null;
+            /** Q3 */
+            q3: number | null;
+            /** Min */
+            min: number | null;
+            /** Max */
+            max: number | null;
+            /** Std */
+            std: number | null;
         };
         /** ParamOut */
         ParamOut: {
@@ -356,6 +709,177 @@ export interface components {
             choices: string[];
             /** Help */
             help: string;
+        };
+        /**
+         * PreviewOut
+         * @description Aperçu de la version originale et du résultat temporaire de la recette.
+         */
+        PreviewOut: {
+            before: components["schemas"]["PreviewTableOut"];
+            after: components["schemas"]["PreviewTableOut"];
+        };
+        /**
+         * PreviewRequest
+         * @description La limite de lignes porte uniquement sur l'affichage.
+         */
+        PreviewRequest: {
+            /** Datasetid */
+            datasetId: number;
+            /** Version */
+            version: number;
+            recipe: components["schemas"]["RecipeIn"];
+            /**
+             * Rows
+             * @default 20
+             */
+            rows: number;
+        };
+        /**
+         * PreviewTableOut
+         * @description Effectifs du tableau complet et premières lignes dans l'ordre des colonnes.
+         */
+        PreviewTableOut: {
+            /** Rowcount */
+            rowCount: number;
+            /** Columncount */
+            columnCount: number;
+            /** Missingcount */
+            missingCount: number;
+            /** Columns */
+            columns: string[];
+            /** Rows */
+            rows: (string | number | boolean | null)[][];
+        };
+        /**
+         * ProfileOut
+         * @description Résultats de l'exploration d'une version du jeu de données.
+         */
+        ProfileOut: {
+            profile: components["schemas"]["DatasetProfileOut"];
+            /** Statistics */
+            statistics: {
+                [key: string]: components["schemas"]["NumericStatisticsOut"] | components["schemas"]["CategoricalStatisticsOut"];
+            };
+            /** Warnings */
+            warnings: components["schemas"]["WarningOut"][];
+        };
+        /**
+         * RangeFilter
+         * @description Intervalle inclusif numérique ou calendaire, avec au moins une borne.
+         */
+        RangeFilter: {
+            /** Column */
+            column: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operator: "between";
+            /** Min */
+            min?: number | string;
+            /** Max */
+            max?: number | string;
+        };
+        /**
+         * RecipeIn
+         * @description Étapes dans leur ordre d'exécution.
+         */
+        RecipeIn: {
+            /** Steps */
+            steps: components["schemas"]["RecipeStepIn"][];
+        };
+        /**
+         * RecipeStepIn
+         * @description Clé du registre et paramètres de l'étape, sans état appris.
+         */
+        RecipeStepIn: {
+            /** Key */
+            key: string;
+            /** Params */
+            params?: {
+                [key: string]: string | number | boolean | null;
+            };
+        };
+        /** RegionValueOut */
+        RegionValueOut: {
+            /** Regioncode */
+            regionCode: string;
+            /** Value */
+            value: number;
+        };
+        /** ScatterOut */
+        ScatterOut: {
+            /** X */
+            x: string;
+            /** Y */
+            y: string | null;
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "scatter";
+            /** Data */
+            data: components["schemas"]["ScatterPointOut"][];
+        };
+        /** ScatterPointOut */
+        ScatterPointOut: {
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+        };
+        /**
+         * SelectionFilter
+         * @description Sélection d'une ou plusieurs valeurs exactes.
+         */
+        SelectionFilter: {
+            /** Column */
+            column: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operator: "in";
+            /** Values */
+            values: string[];
+        };
+        /**
+         * TargetCorrelationsOut
+         * @description Corrélations de Pearson définies avec la cible numérique.
+         */
+        TargetCorrelationsOut: {
+            /** Target */
+            target: string;
+            /**
+             * Method
+             * @constant
+             */
+            method: "pearson";
+            /** Correlations */
+            correlations: {
+                [key: string]: number;
+            };
+        };
+        /** TimePointOut */
+        TimePointOut: {
+            /** X */
+            x: string;
+            /** Y */
+            y: number;
+        };
+        /** TimeSeriesOut */
+        TimeSeriesOut: {
+            /** X */
+            x: string;
+            /** Y */
+            y: string | null;
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "timeseries";
+            /** Data */
+            data: components["schemas"]["TimePointOut"][];
         };
         /** TrainingRequest */
         TrainingRequest: {
@@ -446,6 +970,40 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /**
+         * ValueFilter
+         * @description Égalité textuelle ou booléenne.
+         */
+        ValueFilter: {
+            /** Column */
+            column: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operator: "equals";
+            /** Value */
+            value: string | boolean;
+        };
+        /**
+         * WarningOut
+         * @description Avertissement de qualité indépendant du choix d'une cible.
+         */
+        WarningOut: {
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "constant" | "highMissing" | "duplicate";
+            /** Column */
+            column: string;
+            /** Message */
+            message: string;
+            /** Percentage */
+            percentage?: number | null;
+            /** Duplicateof */
+            duplicateOf?: string | null;
+        };
     };
     responses: never;
     parameters: never;
@@ -486,6 +1044,39 @@ export interface operations {
             };
         };
     };
+    upload_datasets_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_datasets_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetSummaryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     profile_datasets__dataset_id__versions__version__profile_get: {
         parameters: {
             query?: never;
@@ -504,9 +1095,263 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    filtered_profile_datasets__dataset_id__versions__version__profile_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: number;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FilterRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    charts_datasets__dataset_id__versions__version__charts_get: {
+        parameters: {
+            query: {
+                kind: "histogram" | "boxplot" | "scatter" | "bar" | "timeseries" | "map";
+                x: string;
+                y?: string | null;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChartOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    filtered_chart_datasets__dataset_id__versions__version__charts_post: {
+        parameters: {
+            query: {
+                kind: "histogram" | "boxplot" | "scatter" | "bar" | "timeseries" | "map";
+                x: string;
+                y?: string | null;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FilterRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChartOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    correlations_datasets__dataset_id__versions__version__correlations_get: {
+        parameters: {
+            query?: {
+                method?: "pearson" | "spearman";
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrelationMatrixOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    filtered_correlations_datasets__dataset_id__versions__version__correlations_post: {
+        parameters: {
+            query?: {
+                method?: "pearson" | "spearman";
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FilterRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrelationMatrixOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    correlations_with_target_datasets__dataset_id__versions__version__correlations_target_get: {
+        parameters: {
+            query: {
+                target: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TargetCorrelationsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    filtered_target_datasets__dataset_id__versions__version__correlations_target_post: {
+        parameters: {
+            query: {
+                target: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FilterRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TargetCorrelationsOut"];
                 };
             };
             /** @description Validation Error */
@@ -529,9 +1374,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
+                "application/json": components["schemas"]["PreviewRequest"];
             };
         };
         responses: {
@@ -541,9 +1384,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["PreviewOut"];
                 };
             };
             /** @description Validation Error */

@@ -1,26 +1,33 @@
 package fr.epiveille.dataset;
 
-import fr.epiveille.common.Todo;
+import fr.epiveille.mlclient.DatasetSummary;
+import fr.epiveille.mlclient.DatasetSummary.Origin;
+import fr.epiveille.mlclient.MlServiceClient;
 import java.util.List;
+import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Catalogue des jeux de données (lot 1). Pour l'instant : données fictives. */
+/** Catalogue des jeux de données (lot 1). Seules les consultations restent fictives. */
 @RestController
 @RequestMapping("/api/datasets")
 public class DatasetController {
 
-    public enum Origin { COLLECTED, UPLOADED }
+    private final MlServiceClient ml;
 
-    public record DatasetSummary(long id, String name, Origin origin, int latestVersion, String description) {
+    public DatasetController(MlServiceClient ml) {
+        this.ml = ml;
     }
 
     /** Données fictives du squelette, à remplacer par la base (lot 1). */
@@ -50,7 +57,21 @@ public class DatasetController {
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
     public DatasetSummary upload(@RequestParam("file") MultipartFile file) {
-        throw Todo.notImplemented("Import de fichier", "lot 1");
+        return ml.uploadDataset(file);
+    }
+
+    /** Transmet à l'interface le motif de validation fourni par ml-service. */
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Map<String, String>> validationError(ResponseStatusException error) {
+        if (error.getStatusCode().value() != 422) {
+            throw error;
+        }
+        String message = error.getReason();
+        if (message == null || message.isBlank()) {
+            message = "Le fichier importé est invalide.";
+        }
+        return ResponseEntity.status(error.getStatusCode()).body(Map.of("message", message));
     }
 }

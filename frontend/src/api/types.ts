@@ -25,6 +25,7 @@ export type DemoDataset = MlSchemas['DemoDatasetOut']
 export type DatasetSummary = MlSchemas['DatasetSummaryOut']
 
 /** Profil et statistiques d'une version du jeu de données. */
+export type ExplorationFilters = MlSchemas['FilterRequest']['filters']
 export type ProfileResult = MlSchemas['ProfileOut']
 export type ColumnProfile = MlSchemas['ColumnProfileOut']
 export type NumericStatistics = MlSchemas['NumericStatisticsOut']

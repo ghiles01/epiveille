@@ -1,8 +1,8 @@
 import { lazy, Suspense, useState } from 'react'
 import { scaleLinear } from 'd3'
-import type { ChartResult, ColumnProfile, CorrelationMatrix, TargetCorrelations } from '../../api/types'
+import type { ChartResult, ColumnProfile, ExplorationFilters, CorrelationMatrix, TargetCorrelations } from '../../api/types'
 import { ApiStatus } from '../../components/ApiStatus'
-import { useApi } from '../../hooks/useApi'
+import { useExploration } from './useExploration'
 import { axes, chartPath, labels, numericNames, type Kind } from './chartOptions'
 const Plot = lazy(async () => ({ default: (await import('./Plot')).Plot }))
 
@@ -10,6 +10,13 @@ interface Props {
   datasetId: number
   version: number
   columns: ColumnProfile[]
+  filters: ExplorationFilters
+  available: boolean
+}
+
+interface ViewProps {
+  path: string
+  filters: ExplorationFilters
 }
 
 function ColumnSelect({ label, names, value, onChange }: {
@@ -27,11 +34,12 @@ function ColumnSelect({ label, names, value, onChange }: {
   )
 }
 
-export function Charts({ datasetId, version, columns }: Props) {
+export function Charts({ datasetId, version, columns, filters, available }: Props) {
   const [kind, setKind] = useState<Kind>(numericNames(columns).length ? 'histogram' : 'bar')
   const [first, setFirst] = useState('')
   const [second, setSecond] = useState('')
   const { horizontal, vertical, x } = axes(columns, kind, first)
+  if (!available) return null
   const y = vertical.includes(second) ? second : vertical[0]
   return (
     <section className="card visualization">
@@ -50,15 +58,15 @@ export function Charts({ datasetId, version, columns }: Props) {
         {y && <ColumnSelect label="Valeur Y" names={vertical} value={y} onChange={setSecond} />}
       </div>
       {kind === 'map' && <p className="muted">Une seule valeur par région est nécessaire.</p>}
-      {x ? <ChartView path={chartPath(datasetId, version, kind, x, y)} /> :
+      {x ? <ChartView filters={filters} path={chartPath(datasetId, version, kind, x, y)} /> :
         <p className="muted">{kind === 'scatter' ? 'Choisissez un jeu avec deux colonnes numériques.' :
           'Ce graphique nécessite une colonne numérique et des axes compatibles.'}</p>}
     </section>
   )
 }
 
-function ChartView({ path }: { path: string }) {
-  const { data, loading, error } = useApi<ChartResult>(path)
+function ChartView({ path, filters }: ViewProps) {
+  const { data, loading, error } = useExploration<ChartResult>(path, filters)
   if (!data) return <ApiStatus loading={loading} error={error} />
   return <Suspense fallback={<p>Chargement du graphique…</p>}><Plot chart={data} /></Suspense>
 }
@@ -67,10 +75,11 @@ const strength = scaleLinear().domain([0, 1]).range([0, 100]).clamp(true)
 const format = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 3 })
 const tone = (value: number) => value < 0 ? 'var(--erreur)' : 'var(--principal)'
 
-export function Correlations({ datasetId, version, columns }: Props) {
+export function Correlations({ datasetId, version, columns, filters, available }: Props) {
   const names = numericNames(columns)
   const [mode, setMode] = useState('pearson')
   const [target, setTarget] = useState(names[0])
+  if (!available) return null
   const base = `/datasets/${datasetId}/correlations`
   if (names.length < 2) return <p className="muted">Deux colonnes numériques sont nécessaires.</p>
   return (
@@ -87,14 +96,14 @@ export function Correlations({ datasetId, version, columns }: Props) {
       </div>
       {mode === 'target' && <p className="muted">De −1 à +1 · Rouge pour les relations négatives, bleu pour les positives.</p>}
       {mode === 'target'
-        ? <TargetView path={`${base}/target?${new URLSearchParams({ version: String(version), target })}`} />
-        : <MatrixView path={`${base}?version=${version}&method=${mode}`} />}
+        ? <TargetView filters={filters} path={`${base}/target?${new URLSearchParams({ version: String(version), target })}`} />
+        : <MatrixView filters={filters} path={`${base}?version=${version}&method=${mode}`} />}
     </section>
   )
 }
 
-function MatrixView({ path }: { path: string }) {
-  const { data, loading, error } = useApi<CorrelationMatrix>(path)
+function MatrixView({ path, filters }: ViewProps) {
+  const { data, loading, error } = useExploration<CorrelationMatrix>(path, filters)
   if (!data) return <ApiStatus loading={loading} error={error} />
   return <Heatmap data={data} />
 }
@@ -138,8 +147,8 @@ export function Heatmap({ data }: { data: CorrelationMatrix }) {
   )
 }
 
-function TargetView({ path }: { path: string }) {
-  const { data, loading, error } = useApi<TargetCorrelations>(path)
+function TargetView({ path, filters }: ViewProps) {
+  const { data, loading, error } = useExploration<TargetCorrelations>(path, filters)
   if (!data) return <ApiStatus loading={loading} error={error} />
   const entries = Object.entries(data.correlations).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
   if (!entries.length) return <p>Aucune corrélation définie avec cette cible.</p>

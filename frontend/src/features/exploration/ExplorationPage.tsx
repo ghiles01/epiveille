@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import type {
   CategoricalStatistics,
   ColumnProfile,
+  ExplorationFilters,
   NumericStatistics,
   ProfileResult,
 } from '../../api/types'
@@ -11,6 +12,8 @@ import { DataTable } from '../../components/DataTable'
 import { DatasetSelection } from '../../components/forms/DatasetSelection'
 import { PagePlaceholder } from '../../components/layout/PagePlaceholder'
 import { useApi } from '../../hooks/useApi'
+import { FilterPanel } from './FilterPanel'
+import { useExploration } from './useExploration'
 import { Charts, Correlations } from './Visualizations'
 
 const typeLabels: Record<ColumnProfile['type'], string> = {
@@ -42,11 +45,15 @@ export function ExplorationPage() {
 }
 
 function ProfileView({ datasetId, version }: { datasetId: number; version: number }) {
-  const { data, loading, error } = useApi<ProfileResult>(`/datasets/${datasetId}/profile?version=${version}`)
+  const path = `/datasets/${datasetId}/profile?version=${version}`
+  const original = useApi<ProfileResult>(path)
+  const [filters, setFilters] = useState<ExplorationFilters>([])
+  const { data, loading, error } = useExploration(path, filters, original)
   const [view, setView] = useState<'profile' | 'statistics' | 'charts' | 'correlations'>('profile')
-  if (!data) return <ApiStatus loading={loading} error={error} />
+  if (!original.data) return <ApiStatus loading={original.loading} error={original.error} />
 
-  const { profile, warnings } = data
+  const available = !!data?.profile.rowCount
+  const visualization = { datasetId, version, columns: original.data.profile.columns, filters, available }
   return (
     <div className="profile-results">
       <div className="workshop-heading">
@@ -55,6 +62,44 @@ function ProfileView({ datasetId, version }: { datasetId: number; version: numbe
           Prétraiter ce jeu
         </Link>
       </div>
+      <FilterPanel original={original.data} applied={filters} onApply={setFilters} />
+      <ApiStatus loading={loading} error={error} />
+      {data && filters.length > 0 && (
+        <p role="status">{available
+          ? `Lignes sélectionnées · ${format(data.profile.rowCount)} sur ${format(original.data.profile.rowCount)}`
+          : 'Aucune donnée ne correspond aux filtres sélectionnés.'}</p>
+      )}
+      {data && <Summary data={data} />}
+      <div className="segmented" role="group" aria-label="Vue du jeu de données">
+        <button aria-pressed={view === 'profile'} onClick={() => setView('profile')}>Profil</button>
+        <button aria-pressed={view === 'statistics'} onClick={() => setView('statistics')}>Statistiques</button>
+        <button aria-pressed={view === 'charts'} onClick={() => setView('charts')}>Graphiques</button>
+        <button aria-pressed={view === 'correlations'} onClick={() => setView('correlations')}>Corrélations</button>
+      </div>
+      {view === 'profile' && data && available && (
+        <DataTable
+          rows={data.profile.columns}
+          rowKey={(column) => column.name}
+          columns={[
+            { header: 'Colonne', render: (c) => <strong>{c.name}</strong> },
+            { header: 'Type', render: (c) => <span className="badge">{typeLabels[c.type]}</span> },
+            { header: 'Manquantes', render: (c) => format(c.missingCount) },
+            { header: '% manquant', render: (c) => `${format(c.missingPercentage)} %` },
+            { header: 'Valeurs distinctes', render: (c) => format(c.uniqueCount) },
+            { header: 'Valeurs répétées', render: (c) => format(c.duplicateCount) },
+          ]}
+        />
+      )}
+      {view === 'statistics' && data && available && <Statistics statistics={data.statistics} />}
+      {view === 'charts' && <Charts {...visualization} />}
+      {view === 'correlations' && <Correlations {...visualization} />}
+    </div>
+  )
+}
+
+function Summary({ data: { profile, warnings } }: { data: ProfileResult }) {
+  return (
+    <>
       <div className="metrics">
         <div className="metric">
           <span className="metric-label">Lignes</span>
@@ -86,30 +131,7 @@ function ProfileView({ datasetId, version }: { datasetId: number; version: numbe
           </ul>
         </aside>
       )}
-      <div className="segmented" role="group" aria-label="Vue du jeu de données">
-        <button aria-pressed={view === 'profile'} onClick={() => setView('profile')}>Profil</button>
-        <button aria-pressed={view === 'statistics'} onClick={() => setView('statistics')}>Statistiques</button>
-        <button aria-pressed={view === 'charts'} onClick={() => setView('charts')}>Graphiques</button>
-        <button aria-pressed={view === 'correlations'} onClick={() => setView('correlations')}>Corrélations</button>
-      </div>
-      {view === 'profile' && (
-        <DataTable
-          rows={profile.columns}
-          rowKey={(column) => column.name}
-          columns={[
-            { header: 'Colonne', render: (c) => <strong>{c.name}</strong> },
-            { header: 'Type', render: (c) => <span className="badge">{typeLabels[c.type]}</span> },
-            { header: 'Manquantes', render: (c) => format(c.missingCount) },
-            { header: '% manquant', render: (c) => `${format(c.missingPercentage)} %` },
-            { header: 'Valeurs distinctes', render: (c) => format(c.uniqueCount) },
-            { header: 'Valeurs répétées', render: (c) => format(c.duplicateCount) },
-          ]}
-        />
-      )}
-      {view === 'statistics' && <Statistics statistics={data.statistics} />}
-      {view === 'charts' && <Charts datasetId={datasetId} version={version} columns={profile.columns} />}
-      {view === 'correlations' && <Correlations datasetId={datasetId} version={version} columns={profile.columns} />}
-    </div>
+    </>
   )
 }
 

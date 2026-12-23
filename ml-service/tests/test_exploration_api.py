@@ -30,6 +30,140 @@ def odisse():
     files.save_dataset(pd.DataFrame({"autre": [1]}), 1, 2)
 
 
+@pytest.mark.parametrize(
+    "path",
+    [
+        "profile",
+        f"charts?kind=histogram&x={PASSAGES}",
+        "correlations?method=spearman",
+        f"correlations/target?target={HOSPIT}",
+    ],
+)
+def test_empty_filters_match_get(client, odisse, path):
+    """Sans critère, les quatre réponses restent identiques aux lectures existantes."""
+    url = f"{BASE}/{path}"
+    original = client.get(url)
+    response = client.post(url, json={"filters": []})
+    assert original.status_code == response.status_code == 200
+    assert response.json() == original.json()
+
+
+def test_filtered_profile_and_map(client, odisse):
+    """Les statistiques et la carte Odissé partagent la sélection, sans modifier la version."""
+    selection = {
+        "filters": [
+            {"column": "semaine", "operator": "in", "values": ["2026-S47"]},
+            {"column": "sursaud_cl_age_gene", "operator": "equals", "value": "Tous âges"},
+        ]
+    }
+    response = client.post(f"{BASE}/profile", json=selection)
+    assert response.status_code == 200
+    body = response.json()
+    assert body["profile"]["rowCount"] == 2
+    assert body["profile"]["missingCount"] == 1
+    assert body["statistics"][PASSAGES]["mean"] == 519.005
+    assert any(w["type"] == "constant" and w["column"] == "semaine" for w in body["warnings"])
+
+    params = {"kind": "map", "x": "region", "y": PASSAGES}
+    chart = client.post(f"{BASE}/charts", params=params, json=selection)
+    assert chart.status_code == 200
+    assert chart.json()["data"] == [
+        {"regionCode": "01", "value": 217.50951604},
+        {"regionCode": "84", "value": 820.5},
+    ]
+    assert client.get(f"{BASE}/profile").json()["profile"]["rowCount"] == 13
+    assert client.post(f"{BASE}/charts", params=params, json={"filters": []}).status_code == 422
+
+
+def test_filtered_sentinelles(client):
+    """Une borne seule et une recherche textuelle s'appliquent à la version demandée."""
+    raw = (DATA / "sentinelles_extrait.csv").read_bytes()
+    df = sentinelles.parse(raw, as_of=date(2026, 12, 2))
+    files.save_dataset(df, 7, 2)
+    response = client.post(
+        "/datasets/7/versions/2/charts",
+        params={"kind": "timeseries", "x": "week", "y": "value"},
+        json={
+            "filters": [
+                {"column": "region_code", "operator": "between", "min": 84},
+                {"column": "week", "operator": "contains", "value": "2026"},
+            ]
+        },
+    )
+    assert response.status_code == 200
+    assert response.json()["data"] == [{"x": "2026-S01", "y": 650.0}, {"x": "2026-S47", "y": 109.0}]
+
+
+@pytest.mark.parametrize("method", ["pearson", "spearman"])
+def test_filtered_correlations(client, method):
+    """Le dernier point inverse la tendance s'il est inclus par erreur."""
+    df = pd.DataFrame({"x": [1, 2, 3, 4], "y": [3, 2, 1, 100], "actif": [True, True, True, False]})
+    files.save_dataset(df, 1, 1)
+    selection = {"filters": [{"column": "actif", "operator": "equals", "value": True}]}
+    response = client.post(f"{BASE}/correlations", params={"method": method}, json=selection)
+    assert response.status_code == 200
+    assert response.json() == {
+        "method": method,
+        "columns": ["x", "y"],
+        "matrix": [[1, -1], [-1, 1]],
+        "counts": [[3, 3], [3, 3]],
+    }
+    target = client.post(f"{BASE}/correlations/target", params={"target": "y"}, json=selection)
+    assert target.status_code == 200
+    assert target.json() == {"target": "y", "method": "pearson", "correlations": {"x": -1}}
+
+
+def test_empty_selection(client, odisse):
+    """Une sélection sans ligne reste consultable et ne réaffiche jamais le jeu initial."""
+    selection = {
+        "filters": [{"column": "date_complet", "operator": "between", "max": "2000-01-01"}]
+    }
+    response = client.post(f"{BASE}/profile", json=selection)
+    assert response.status_code == 200
+    assert response.json()["profile"]["rowCount"] == 0
+    assert response.json()["statistics"] == {}
+    assert response.json()["warnings"] == []
+    chart = client.post(f"{BASE}/charts?kind=histogram&x={PASSAGES}", json=selection)
+    assert chart.status_code == 422
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {},
+        {"filters": None},
+        {"filters": [], "extra": True},
+        {"filters": [{"column": "region", "operator": "unknown"}]},
+        {"filters": [{"column": "region", "operator": "contains", "value": False}]},
+        {"filters": [{"column": "region", "operator": "in", "values": []}]},
+        {"filters": [{"column": "region", "operator": "in", "values": [1]}]},
+        {"filters": [{"column": "region", "operator": "equals", "value": "01", "min": 0}]},
+        {"filters": [{"column": PASSAGES, "operator": "between", "min": None}]},
+        {"filters": [{"column": PASSAGES, "operator": "between", "min": 10, "max": 0}]},
+        {"filters": [{"column": PASSAGES, "operator": "between", "min": False}]},
+        {"filters": [{"column": "absente", "operator": "equals", "value": "01"}]},
+    ],
+)
+def test_invalid_filters(client, odisse, body):
+    """Une erreur de format ou de sélection doit être signalée au client."""
+    response = client.post(f"{BASE}/profile", json=body)
+    assert response.status_code == 422
+    assert response.json()["detail"]
+
+
+def test_range_contract_excludes_explicit_null(client):
+    """Le client peut omettre une borne, mais ne doit pas proposer null."""
+    schema = client.app.openapi()["components"]["schemas"]["RangeFilter"]
+    for key in ("min", "max"):
+        assert key not in schema["required"]
+        assert "null" not in {item["type"] for item in schema["properties"][key]["anyOf"]}
+
+
+def test_filtered_missing_version(client):
+    """Une version inexistante renvoie 404 même avec des filtres."""
+    assert client.post(f"{BASE}/profile", json={"filters": []}).status_code == 404
+
+
 @pytest.mark.parametrize("kind", CHART_KINDS)
 def test_chart(client, kind):
     """Vérifie les six formes de réponse sur une semaine de Sentinelles."""

@@ -51,7 +51,11 @@ export interface paths {
         /** Profile */
         get: operations["profile_datasets__dataset_id__versions__version__profile_get"];
         put?: never;
-        post?: never;
+        /**
+         * Filtered Profile
+         * @description Calcule profil, statistiques et avertissements sur les lignes sélectionnées.
+         */
+        post: operations["filtered_profile_datasets__dataset_id__versions__version__profile_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -71,7 +75,11 @@ export interface paths {
          */
         get: operations["charts_datasets__dataset_id__versions__version__charts_get"];
         put?: never;
-        post?: never;
+        /**
+         * Filtered Chart
+         * @description Filtre avant le calcul des points, des intervalles ou des effectifs.
+         */
+        post: operations["filtered_chart_datasets__dataset_id__versions__version__charts_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -91,7 +99,11 @@ export interface paths {
          */
         get: operations["correlations_datasets__dataset_id__versions__version__correlations_get"];
         put?: never;
-        post?: never;
+        /**
+         * Filtered Correlations
+         * @description Calcule les coefficients et effectifs communs après filtrage.
+         */
+        post: operations["filtered_correlations_datasets__dataset_id__versions__version__correlations_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -111,7 +123,11 @@ export interface paths {
          */
         get: operations["correlations_with_target_datasets__dataset_id__versions__version__correlations_target_get"];
         put?: never;
-        post?: never;
+        /**
+         * Filtered Target
+         * @description Calcule les corrélations à la cible sur la sélection.
+         */
+        post: operations["filtered_target_datasets__dataset_id__versions__version__correlations_target_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -478,6 +494,21 @@ export interface components {
             duplicateCount: number;
         };
         /**
+         * ContainsFilter
+         * @description Recherche textuelle littérale.
+         */
+        ContainsFilter: {
+            /** Column */
+            column: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operator: "contains";
+            /** Value */
+            value: string;
+        };
+        /**
          * CorrelationMatrixOut
          * @description Coefficients et effectifs communs dans l'ordre des colonnes numériques.
          */
@@ -557,6 +588,14 @@ export interface components {
             feature: string;
             /** Importance */
             importance: number;
+        };
+        /**
+         * FilterRequest
+         * @description Critères cumulés sur la version demandée. Une liste vide conserve toutes les lignes.
+         */
+        FilterRequest: {
+            /** Filters */
+            filters: (components["schemas"]["RangeFilter"] | components["schemas"]["SelectionFilter"] | components["schemas"]["ValueFilter"] | components["schemas"]["ContainsFilter"])[];
         };
         /**
          * FrequencyOut
@@ -725,6 +764,23 @@ export interface components {
             warnings: components["schemas"]["WarningOut"][];
         };
         /**
+         * RangeFilter
+         * @description Intervalle inclusif numérique ou calendaire, avec au moins une borne.
+         */
+        RangeFilter: {
+            /** Column */
+            column: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operator: "between";
+            /** Min */
+            min?: number | string;
+            /** Max */
+            max?: number | string;
+        };
+        /**
          * RecipeIn
          * @description Étapes dans leur ordre d'exécution.
          */
@@ -771,6 +827,21 @@ export interface components {
             x: number;
             /** Y */
             y: number;
+        };
+        /**
+         * SelectionFilter
+         * @description Sélection d'une ou plusieurs valeurs exactes.
+         */
+        SelectionFilter: {
+            /** Column */
+            column: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operator: "in";
+            /** Values */
+            values: string[];
         };
         /**
          * TargetCorrelationsOut
@@ -900,6 +971,21 @@ export interface components {
             ctx?: Record<string, never>;
         };
         /**
+         * ValueFilter
+         * @description Égalité textuelle ou booléenne.
+         */
+        ValueFilter: {
+            /** Column */
+            column: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operator: "equals";
+            /** Value */
+            value: string | boolean;
+        };
+        /**
          * WarningOut
          * @description Avertissement de qualité indépendant du choix d'une cible.
          */
@@ -1023,6 +1109,42 @@ export interface operations {
             };
         };
     };
+    filtered_profile_datasets__dataset_id__versions__version__profile_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: number;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FilterRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     charts_datasets__dataset_id__versions__version__charts_get: {
         parameters: {
             query: {
@@ -1038,6 +1160,46 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChartOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    filtered_chart_datasets__dataset_id__versions__version__charts_post: {
+        parameters: {
+            query: {
+                kind: "histogram" | "boxplot" | "scatter" | "bar" | "timeseries" | "map";
+                x: string;
+                y?: string | null;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FilterRequest"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -1093,6 +1255,44 @@ export interface operations {
             };
         };
     };
+    filtered_correlations_datasets__dataset_id__versions__version__correlations_post: {
+        parameters: {
+            query?: {
+                method?: "pearson" | "spearman";
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FilterRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrelationMatrixOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     correlations_with_target_datasets__dataset_id__versions__version__correlations_target_get: {
         parameters: {
             query: {
@@ -1106,6 +1306,44 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TargetCorrelationsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    filtered_target_datasets__dataset_id__versions__version__correlations_target_post: {
+        parameters: {
+            query: {
+                target: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: number;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FilterRequest"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

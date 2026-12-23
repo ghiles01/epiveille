@@ -48,6 +48,47 @@ class MlServiceClientTest {
         client = new MlServiceClient(builder, "http://ml-service:8000");
     }
 
+    @Test
+    void filteredRequestsPreserveSelectionAndColumnNames() {
+        var filters = new FilterRequest(List.of(
+            Map.of("column", "région", "operator", "in", "values", List.of("01", "84")),
+            Map.of("column", "âge", "operator", "between", "min", 0),
+            Map.of("column", "actif", "operator", "equals", "value", false)));
+        for (String path : List.of("/profile", "/charts?kind=map&x=r%C3%A9gion&y=a%26b",
+                "/charts?kind=bar&x=x", "/correlations?method=spearman",
+                "/correlations/target?target=taux%20%2B%20%25")) {
+            server.expect(requestTo(VERSION + path))
+                .andExpect(method(HttpMethod.POST))
+                .andExpect(content().json("""
+                    {"filters":[{"column":"région","operator":"in","values":["01","84"]},
+                      {"column":"âge","operator":"between","min":0},
+                      {"column":"actif","operator":"equals","value":false}]}
+                    """))
+                .andRespond(withStatus(HttpStatusCode.valueOf(422)).contentType(MediaType.APPLICATION_JSON)
+                    .body("{\"detail\":\"Filtre invalide.\"}"));
+        }
+        assertStatus(() -> client.filteredProfile(12, 2, filters), 422, "Filtre invalide.");
+        assertStatus(() -> client.filteredChart(12, 2, "map", "région", "a&b", filters), 422, "Filtre invalide.");
+        assertStatus(() -> client.filteredChart(12, 2, "bar", "x", null, filters), 422, "Filtre invalide.");
+        assertStatus(() -> client.filteredCorrelations(12, 2, "spearman", filters), 422, "Filtre invalide.");
+        assertStatus(() -> client.filteredTarget(12, 2, "taux + %", filters), 422, "Filtre invalide.");
+        server.verify();
+    }
+
+    @Test
+    void filteredChartReturnsRegionCodes() {
+        var filters = new FilterRequest(List.of());
+        server.expect(requestTo(VERSION + "/charts?kind=map&x=region&y=value"))
+            .andExpect(method(HttpMethod.POST)).andExpect(content().json("{\"filters\":[]}"))
+            .andRespond(withSuccess("""
+                {"kind":"map","x":"region","y":"value","data":[{"regionCode":"01","value":42}]}
+                """, MediaType.APPLICATION_JSON));
+        assertThat(client.filteredChart(12, 2, "map", "region", "value", filters))
+            .isEqualTo(new ChartResult.RegionMap("map", "region", "value",
+                List.of(new ChartResult.RegionValue("01", 42))));
+        server.verify();
+    }
+
     /** Vérifie le contrat JSON propre à chaque graphique et l'absence de y si inutile. */
     @Test
     void chartsAreReadByKind() {

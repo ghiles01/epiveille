@@ -1,6 +1,7 @@
 package fr.epiveille.mlclient;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import java.net.URI;
 import java.net.http.HttpClient;
 import java.util.List;
 import java.util.Optional;
@@ -19,6 +20,7 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.util.UriBuilder;
 
 /**
  * Client du service de calcul (ml-service). Toutes les communications avec lui passent ici.
@@ -80,12 +82,7 @@ public class MlServiceClient {
     /** Transmet les noms de colonnes comme valeurs de paramètres, même avec des caractères réservés. */
     public ChartResult chart(long datasetId, int version, String kind, String x, String y) {
         return call(() -> restClient.get()
-            .uri(uri -> {
-                var chart = uri.path("/datasets/{id}/versions/{version}/charts")
-                    .queryParam("kind", "{kind}").queryParam("x", "{x}");
-                return y == null ? chart.build(datasetId, version, kind, x)
-                    : chart.queryParam("y", "{y}").build(datasetId, version, kind, x, y);
-            })
+            .uri(uri -> chartUri(uri, datasetId, version, kind, x, y))
             .retrieve()
             .body(ChartResult.class));
     }
@@ -106,6 +103,42 @@ public class MlServiceClient {
                 datasetId, version, target)
             .retrieve()
             .body(TargetCorrelations.class));
+    }
+
+    /** Même sélection de version et de colonnes qu'en GET, avec les filtres dans le corps. */
+    public ProfileResult filteredProfile(long id, int version, FilterRequest filters) {
+        return call(() -> restClient.post()
+            .uri("/datasets/{id}/versions/{version}/profile", id, version)
+            .body(filters).retrieve().body(ProfileResult.class));
+    }
+
+    public ChartResult filteredChart(long id, int version, String kind, String x, String y,
+            FilterRequest filters) {
+        return call(() -> restClient.post()
+            .uri(uri -> chartUri(uri, id, version, kind, x, y))
+            .body(filters).retrieve().body(ChartResult.class));
+    }
+
+    private static URI chartUri(UriBuilder uri, long id, int version, String kind, String x, String y) {
+        var chart = uri.path("/datasets/{id}/versions/{version}/charts")
+            .queryParam("kind", "{kind}").queryParam("x", "{x}");
+        return y == null ? chart.build(id, version, kind, x)
+            : chart.queryParam("y", "{y}").build(id, version, kind, x, y);
+    }
+
+    public CorrelationMatrix filteredCorrelations(long id, int version, String method,
+            FilterRequest filters) {
+        return call(() -> restClient.post()
+            .uri("/datasets/{id}/versions/{version}/correlations?method={method}", id, version, method)
+            .body(filters).retrieve().body(CorrelationMatrix.class));
+    }
+
+    public TargetCorrelations filteredTarget(long id, int version, String target,
+            FilterRequest filters) {
+        return call(() -> restClient.post()
+            .uri("/datasets/{id}/versions/{version}/correlations/target?target={target}",
+                id, version, target)
+            .body(filters).retrieve().body(TargetCorrelations.class));
     }
 
     /** Les jeux de démonstration utilisables pour l'entraînement. */

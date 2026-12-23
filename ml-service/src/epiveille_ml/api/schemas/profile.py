@@ -1,8 +1,57 @@
 """Profil, statistiques et avertissements d'une version de jeu de données."""
 
-from typing import Literal
+from typing import Annotated, Literal
+
+from pydantic import Field
+from pydantic.json_schema import SkipJsonSchema
 
 from epiveille_ml.api.schemas.common import ApiModel
+
+
+class RangeFilter(ApiModel, extra="forbid", strict=True):
+    """Intervalle inclusif numérique ou calendaire, avec au moins une borne."""
+
+    column: str
+    operator: Literal["between"]
+    # Une borne omise est absente du dictionnaire envoyé à apply_filters.
+    # Un null explicite reste présent et sera refusé par la validation métier.
+    min: int | float | str | SkipJsonSchema[None] = None
+    max: int | float | str | SkipJsonSchema[None] = None
+
+
+class SelectionFilter(ApiModel, extra="forbid", strict=True):
+    """Sélection d'une ou plusieurs valeurs exactes."""
+
+    column: str
+    operator: Literal["in"]
+    values: list[str] = Field(min_length=1)
+
+
+class ValueFilter(ApiModel, extra="forbid", strict=True):
+    """Égalité textuelle ou booléenne."""
+
+    column: str
+    operator: Literal["equals"]
+    value: str | bool
+
+
+class ContainsFilter(ApiModel, extra="forbid", strict=True):
+    """Recherche textuelle littérale."""
+
+    column: str
+    operator: Literal["contains"]
+    value: str
+
+
+class FilterRequest(ApiModel, extra="forbid"):
+    """Critères cumulés sur la version demandée. Une liste vide conserve toutes les lignes."""
+
+    filters: list[
+        Annotated[
+            RangeFilter | SelectionFilter | ValueFilter | ContainsFilter,
+            Field(discriminator="operator"),
+        ]
+    ]
 
 
 class ColumnProfileOut(ApiModel):

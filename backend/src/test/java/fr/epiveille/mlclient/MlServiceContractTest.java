@@ -52,6 +52,7 @@ class MlServiceContractTest {
             Arguments.of(PreviewResult.class, "PreviewOut"),
             Arguments.of(PreviewResult.Table.class, "PreviewTableOut"),
             Arguments.of(ProfileResult.class, "ProfileOut"),
+            Arguments.of(FilterRequest.class, "FilterRequest"),
             Arguments.of(ProfileResult.DatasetProfile.class, "DatasetProfileOut"),
             Arguments.of(ProfileResult.ColumnProfile.class, "ColumnProfileOut"),
             Arguments.of(ProfileResult.NumericStatistics.class, "NumericStatisticsOut"),

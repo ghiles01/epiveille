@@ -160,6 +160,66 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "exploration"
+        ],
+        "summary": "Filtered Profile",
+        "description": "Calcule profil, statistiques et avertissements sur les lignes sélectionnées.",
+        "operationId": "filtered_profile_datasets__dataset_id__versions__version__profile_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Version"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FilterRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/datasets/{dataset_id}/versions/{version}/charts": {
@@ -254,6 +314,108 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "exploration"
+        ],
+        "summary": "Filtered Chart",
+        "description": "Filtre avant le calcul des points, des intervalles ou des effectifs.",
+        "operationId": "filtered_chart_datasets__dataset_id__versions__version__charts_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Version"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "histogram",
+                "boxplot",
+                "scatter",
+                "bar",
+                "timeseries",
+                "map"
+              ],
+              "type": "string",
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "x",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "X"
+            }
+          },
+          {
+            "name": "y",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Y"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FilterRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChartOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/datasets/{dataset_id}/versions/{version}/correlations": {
@@ -320,6 +482,80 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "exploration"
+        ],
+        "summary": "Filtered Correlations",
+        "description": "Calcule les coefficients et effectifs communs après filtrage.",
+        "operationId": "filtered_correlations_datasets__dataset_id__versions__version__correlations_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Version"
+            }
+          },
+          {
+            "name": "method",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "pearson",
+                "spearman"
+              ],
+              "type": "string",
+              "default": "pearson",
+              "title": "Method"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FilterRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrelationMatrixOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/datasets/{dataset_id}/versions/{version}/correlations/target": {
@@ -359,6 +595,75 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TargetCorrelationsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "exploration"
+        ],
+        "summary": "Filtered Target",
+        "description": "Calcule les corrélations à la cible sur la sélection.",
+        "operationId": "filtered_target_datasets__dataset_id__versions__version__correlations_target_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Version"
+            }
+          },
+          {
+            "name": "target",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Target"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FilterRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -1210,6 +1515,32 @@
         "title": "ColumnProfileOut",
         "description": "Type et qualité des valeurs d'une colonne."
       },
+      "ContainsFilter": {
+        "properties": {
+          "column": {
+            "type": "string",
+            "title": "Column"
+          },
+          "operator": {
+            "type": "string",
+            "const": "contains",
+            "title": "Operator"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "column",
+          "operator",
+          "value"
+        ],
+        "title": "ContainsFilter",
+        "description": "Recherche textuelle littérale."
+      },
       "CorrelationMatrixOut": {
         "properties": {
           "method": {
@@ -1416,6 +1747,46 @@
           "importance"
         ],
         "title": "FeatureImportanceOut"
+      },
+      "FilterRequest": {
+        "properties": {
+          "filters": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/RangeFilter"
+                },
+                {
+                  "$ref": "#/components/schemas/SelectionFilter"
+                },
+                {
+                  "$ref": "#/components/schemas/ValueFilter"
+                },
+                {
+                  "$ref": "#/components/schemas/ContainsFilter"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "operator",
+                "mapping": {
+                  "between": "#/components/schemas/RangeFilter",
+                  "contains": "#/components/schemas/ContainsFilter",
+                  "equals": "#/components/schemas/ValueFilter",
+                  "in": "#/components/schemas/SelectionFilter"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Filters"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "filters"
+        ],
+        "title": "FilterRequest",
+        "description": "Critères cumulés sur la version demandée. Une liste vide conserve toutes les lignes."
       },
       "FrequencyOut": {
         "properties": {
@@ -1893,6 +2264,55 @@
         "title": "ProfileOut",
         "description": "Résultats de l'exploration d'une version du jeu de données."
       },
+      "RangeFilter": {
+        "properties": {
+          "column": {
+            "type": "string",
+            "title": "Column"
+          },
+          "operator": {
+            "type": "string",
+            "const": "between",
+            "title": "Operator"
+          },
+          "min": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Min"
+          },
+          "max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Max"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "column",
+          "operator"
+        ],
+        "title": "RangeFilter",
+        "description": "Intervalle inclusif numérique ou calendaire, avec au moins une borne."
+      },
       "RecipeIn": {
         "properties": {
           "steps": {
@@ -2022,6 +2442,36 @@
           "y"
         ],
         "title": "ScatterPointOut"
+      },
+      "SelectionFilter": {
+        "properties": {
+          "column": {
+            "type": "string",
+            "title": "Column"
+          },
+          "operator": {
+            "type": "string",
+            "const": "in",
+            "title": "Operator"
+          },
+          "values": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Values"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "column",
+          "operator",
+          "values"
+        ],
+        "title": "SelectionFilter",
+        "description": "Sélection d'une ou plusieurs valeurs exactes."
       },
       "TargetCorrelationsOut": {
         "properties": {
@@ -2331,6 +2781,39 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "ValueFilter": {
+        "properties": {
+          "column": {
+            "type": "string",
+            "title": "Column"
+          },
+          "operator": {
+            "type": "string",
+            "const": "equals",
+            "title": "Operator"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "column",
+          "operator",
+          "value"
+        ],
+        "title": "ValueFilter",
+        "description": "Égalité textuelle ou booléenne."
       },
       "WarningOut": {
         "properties": {

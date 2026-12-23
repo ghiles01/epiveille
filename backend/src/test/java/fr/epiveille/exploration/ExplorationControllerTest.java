@@ -6,12 +6,14 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import fr.epiveille.config.SecurityConfig;
 import fr.epiveille.mlclient.ChartResult;
 import fr.epiveille.mlclient.CorrelationMatrix;
+import fr.epiveille.mlclient.FilterRequest;
 import fr.epiveille.mlclient.MlServiceClient;
 import fr.epiveille.mlclient.ProfileResult;
 import fr.epiveille.mlclient.TargetCorrelations;
@@ -28,6 +30,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatusCode;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -40,6 +43,11 @@ import org.springframework.web.server.ResponseStatusException;
 class ExplorationControllerTest {
 
     private static final String URL = "/api/datasets/12/profile";
+    private static final String BODY = """
+        {"filters":[{"column":"region","operator":"equals","value":"01"}]}
+        """;
+    private static final FilterRequest FILTERS = new FilterRequest(List.of(
+        Map.of("column", "region", "operator", "equals", "value", "01")));
 
     @Autowired
     private WebApplicationContext context;
@@ -58,6 +66,52 @@ class ExplorationControllerTest {
     void profileRequiresAuthentication() throws Exception {
         mvc.perform(get(URL)).andExpect(status().isUnauthorized());
         verifyNoInteractions(ml);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"profile", "charts", "correlations", "correlations/target"})
+    void filteredExplorationRequiresAuthentication(String path) throws Exception {
+        mvc.perform(post("/api/datasets/12/" + path).contentType(MediaType.APPLICATION_JSON).content(BODY))
+            .andExpect(status().isUnauthorized());
+        verifyNoInteractions(ml);
+    }
+
+    @Test
+    void forwardsFiltersAndQueryParameters() throws Exception {
+        mvc.perform(post(URL).with(TestUsers.user()).contentType(MediaType.APPLICATION_JSON).content(BODY))
+            .andExpect(status().isOk());
+        verify(ml).filteredProfile(12, 1, FILTERS);
+        mvc.perform(post("/api/datasets/12/charts").with(TestUsers.user())
+                .param("version", "2").param("kind", "histogram").param("x", "âge")
+                .contentType(MediaType.APPLICATION_JSON).content(BODY))
+            .andExpect(status().isOk());
+        verify(ml).filteredChart(12, 2, "histogram", "âge", null, FILTERS);
+        mvc.perform(post("/api/datasets/12/correlations").with(TestUsers.user())
+                .contentType(MediaType.APPLICATION_JSON).content(BODY))
+            .andExpect(status().isOk());
+        verify(ml).filteredCorrelations(12, 1, "pearson", FILTERS);
+        mvc.perform(post("/api/datasets/12/correlations/target").with(TestUsers.user())
+                .param("target", "âge").contentType(MediaType.APPLICATION_JSON).content(BODY))
+            .andExpect(status().isOk());
+        verify(ml).filteredTarget(12, 1, "âge", FILTERS);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"{}", "{\"filters\":42}", "{\"filters\":null}", "{\"filters\":[],\"extra\":1}"})
+    void rejectsMalformedFilterBody(String body) throws Exception {
+        mvc.perform(post(URL).with(TestUsers.user()).contentType(MediaType.APPLICATION_JSON)
+                .content(body))
+            .andExpect(status().is(422)).andExpect(jsonPath("$.message").isNotEmpty());
+        verifyNoInteractions(ml);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {404, 422})
+    void relaysFilterErrors(int statusCode) throws Exception {
+        given(ml.filteredProfile(12, 1, FILTERS))
+            .willThrow(new ResponseStatusException(HttpStatusCode.valueOf(statusCode), "Sélection invalide."));
+        mvc.perform(post(URL).with(TestUsers.user()).contentType(MediaType.APPLICATION_JSON).content(BODY))
+            .andExpect(status().is(statusCode)).andExpect(jsonPath("$.message").value("Sélection invalide."));
     }
 
     @ParameterizedTest

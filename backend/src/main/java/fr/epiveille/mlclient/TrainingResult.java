@@ -15,7 +15,8 @@ import java.util.Map;
  * @param labels classes, dans l'ordre des lignes et colonnes de confusionMatrix
  * @param confusionMatrix [classe réelle][classe prédite], vide en régression
  * @param featureImportances colonnes les plus utiles au modèle (vide si le modèle n'en donne pas)
- * @param recipeSteps nombre d'étapes de la recette appliquée (0 sans recette)
+ * @param recipeSteps nombre d'étapes de la recette appliquée (0 sans recette ; null si
+ *     ml-service ne l'envoie pas, d'où Integer et pas int)
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record TrainingResult(
@@ -34,7 +35,7 @@ public record TrainingResult(
     List<List<Integer>> confusionMatrix,
     List<FeatureImportance> featureImportances,
     double durationSeconds,
-    int recipeSteps) {
+    Integer recipeSteps) {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record FeatureImportance(String feature, double importance) {

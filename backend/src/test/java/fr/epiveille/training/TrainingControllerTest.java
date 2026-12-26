@@ -119,13 +119,13 @@ class TrainingControllerTest {
 
     private static TrainingResult sampleResult() {
         return new TrainingResult(
-            "run-123", "atelier-classification", null,
+            "run-123", "run-123", "atelier-classification", null,
             "classification", "random_forest", "demo:breast_cancer", "diagnostic",
             426, 143,
             Map.of("accuracy", 0.96),
             List.of("bénigne", "maligne"),
             List.of(List.of(90, 0), List.of(6, 47)),
             List.of(new TrainingResult.FeatureImportance("worst perimeter", 0.15)),
-            1.5);
+            1.5, 0);
     }
 }

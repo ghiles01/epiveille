@@ -69,6 +69,48 @@
         }
       }
     },
+    "/datasets": {
+      "post": {
+        "tags": [
+          "jeux de données"
+        ],
+        "summary": "Upload",
+        "description": "Valide le fichier et enregistre la première version du jeu de données.",
+        "operationId": "upload_datasets_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_datasets_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetSummaryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/datasets/{dataset_id}/versions/{version}/profile": {
       "get": {
         "tags": [
@@ -102,9 +144,533 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Profile Datasets  Dataset Id  Versions  Version  Profile Get"
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "exploration"
+        ],
+        "summary": "Filtered Profile",
+        "description": "Calcule profil, statistiques et avertissements sur les lignes sélectionnées.",
+        "operationId": "filtered_profile_datasets__dataset_id__versions__version__profile_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Version"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FilterRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/versions/{version}/charts": {
+      "get": {
+        "tags": [
+          "exploration"
+        ],
+        "summary": "Charts",
+        "description": "Prépare les données du graphique pour les colonnes choisies.",
+        "operationId": "charts_datasets__dataset_id__versions__version__charts_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Version"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "histogram",
+                "boxplot",
+                "scatter",
+                "bar",
+                "timeseries",
+                "map"
+              ],
+              "type": "string",
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "x",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "X"
+            }
+          },
+          {
+            "name": "y",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Y"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChartOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "exploration"
+        ],
+        "summary": "Filtered Chart",
+        "description": "Filtre avant le calcul des points, des intervalles ou des effectifs.",
+        "operationId": "filtered_chart_datasets__dataset_id__versions__version__charts_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Version"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "histogram",
+                "boxplot",
+                "scatter",
+                "bar",
+                "timeseries",
+                "map"
+              ],
+              "type": "string",
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "x",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "X"
+            }
+          },
+          {
+            "name": "y",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Y"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FilterRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChartOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/versions/{version}/correlations": {
+      "get": {
+        "tags": [
+          "exploration"
+        ],
+        "summary": "Correlations",
+        "description": "Calcule les corrélations entre les colonnes numériques.",
+        "operationId": "correlations_datasets__dataset_id__versions__version__correlations_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Version"
+            }
+          },
+          {
+            "name": "method",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "pearson",
+                "spearman"
+              ],
+              "type": "string",
+              "default": "pearson",
+              "title": "Method"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrelationMatrixOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "exploration"
+        ],
+        "summary": "Filtered Correlations",
+        "description": "Calcule les coefficients et effectifs communs après filtrage.",
+        "operationId": "filtered_correlations_datasets__dataset_id__versions__version__correlations_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Version"
+            }
+          },
+          {
+            "name": "method",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "pearson",
+                "spearman"
+              ],
+              "type": "string",
+              "default": "pearson",
+              "title": "Method"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FilterRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrelationMatrixOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/versions/{version}/correlations/target": {
+      "get": {
+        "tags": [
+          "exploration"
+        ],
+        "summary": "Correlations With Target",
+        "description": "Calcule les corrélations de Pearson avec la cible choisie.",
+        "operationId": "correlations_with_target_datasets__dataset_id__versions__version__correlations_target_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Version"
+            }
+          },
+          {
+            "name": "target",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Target"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TargetCorrelationsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "exploration"
+        ],
+        "summary": "Filtered Target",
+        "description": "Calcule les corrélations à la cible sur la sélection.",
+        "operationId": "filtered_target_datasets__dataset_id__versions__version__correlations_target_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Version"
+            }
+          },
+          {
+            "name": "target",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Target"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FilterRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TargetCorrelationsOut"
                 }
               }
             }
@@ -134,9 +700,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "type": "object",
-                "title": "Body"
+                "$ref": "#/components/schemas/PreviewRequest"
               }
             }
           },
@@ -148,9 +712,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "type": "object",
-                  "title": "Response Preview Preprocessing Preview Post"
+                  "$ref": "#/components/schemas/PreviewOut"
                 }
               }
             }
@@ -792,6 +1354,435 @@
         ],
         "title": "AnalysisRequest"
       },
+      "BarChartOut": {
+        "properties": {
+          "x": {
+            "type": "string",
+            "title": "X"
+          },
+          "y": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Y"
+          },
+          "kind": {
+            "type": "string",
+            "const": "bar",
+            "title": "Kind"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/BarOut"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "kind",
+          "data"
+        ],
+        "title": "BarChartOut"
+      },
+      "BarOut": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "percentage": {
+            "type": "number",
+            "title": "Percentage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "count",
+          "percentage"
+        ],
+        "title": "BarOut"
+      },
+      "Body_upload_datasets_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_datasets_post"
+      },
+      "BoxplotDataOut": {
+        "properties": {
+          "q1": {
+            "type": "number",
+            "title": "Q1"
+          },
+          "median": {
+            "type": "number",
+            "title": "Median"
+          },
+          "q3": {
+            "type": "number",
+            "title": "Q3"
+          },
+          "iqr": {
+            "type": "number",
+            "title": "Iqr"
+          },
+          "lowerWhisker": {
+            "type": "number",
+            "title": "Lowerwhisker"
+          },
+          "upperWhisker": {
+            "type": "number",
+            "title": "Upperwhisker"
+          },
+          "outliers": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Outliers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "q1",
+          "median",
+          "q3",
+          "iqr",
+          "lowerWhisker",
+          "upperWhisker",
+          "outliers"
+        ],
+        "title": "BoxplotDataOut",
+        "description": "Quartiles, écart interquartile, moustaches et valeurs atypiques."
+      },
+      "BoxplotOut": {
+        "properties": {
+          "x": {
+            "type": "string",
+            "title": "X"
+          },
+          "y": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Y"
+          },
+          "kind": {
+            "type": "string",
+            "const": "boxplot",
+            "title": "Kind"
+          },
+          "data": {
+            "$ref": "#/components/schemas/BoxplotDataOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "kind",
+          "data"
+        ],
+        "title": "BoxplotOut"
+      },
+      "CategoricalStatisticsOut": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "category",
+              "boolean"
+            ],
+            "title": "Type"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "mode": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Mode"
+          },
+          "frequencies": {
+            "items": {
+              "$ref": "#/components/schemas/FrequencyOut"
+            },
+            "type": "array",
+            "title": "Frequencies"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "count",
+          "mode",
+          "frequencies"
+        ],
+        "title": "CategoricalStatisticsOut",
+        "description": "Modes et fréquences d'une colonne catégorielle ou booléenne."
+      },
+      "ChartOut": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/HistogramOut"
+          },
+          {
+            "$ref": "#/components/schemas/BoxplotOut"
+          },
+          {
+            "$ref": "#/components/schemas/ScatterOut"
+          },
+          {
+            "$ref": "#/components/schemas/BarChartOut"
+          },
+          {
+            "$ref": "#/components/schemas/TimeSeriesOut"
+          },
+          {
+            "$ref": "#/components/schemas/MapOut"
+          }
+        ]
+      },
+      "ColumnProfileOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "number",
+              "category",
+              "boolean",
+              "date",
+              "text"
+            ],
+            "title": "Type"
+          },
+          "missingCount": {
+            "type": "integer",
+            "title": "Missingcount"
+          },
+          "missingPercentage": {
+            "type": "number",
+            "title": "Missingpercentage"
+          },
+          "uniqueCount": {
+            "type": "integer",
+            "title": "Uniquecount"
+          },
+          "duplicateCount": {
+            "type": "integer",
+            "title": "Duplicatecount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "missingCount",
+          "missingPercentage",
+          "uniqueCount",
+          "duplicateCount"
+        ],
+        "title": "ColumnProfileOut",
+        "description": "Type et qualité des valeurs d'une colonne."
+      },
+      "ContainsFilter": {
+        "properties": {
+          "column": {
+            "type": "string",
+            "title": "Column"
+          },
+          "operator": {
+            "type": "string",
+            "const": "contains",
+            "title": "Operator"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "column",
+          "operator",
+          "value"
+        ],
+        "title": "ContainsFilter",
+        "description": "Recherche textuelle littérale."
+      },
+      "CorrelationMatrixOut": {
+        "properties": {
+          "method": {
+            "$ref": "#/components/schemas/CorrelationMethod"
+          },
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Columns"
+          },
+          "matrix": {
+            "items": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Matrix"
+          },
+          "counts": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Counts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "method",
+          "columns",
+          "matrix",
+          "counts"
+        ],
+        "title": "CorrelationMatrixOut",
+        "description": "Coefficients et effectifs communs dans l'ordre des colonnes numériques."
+      },
+      "CorrelationMethod": {
+        "type": "string",
+        "enum": [
+          "pearson",
+          "spearman"
+        ]
+      },
+      "DatasetProfileOut": {
+        "properties": {
+          "rowCount": {
+            "type": "integer",
+            "title": "Rowcount"
+          },
+          "columnCount": {
+            "type": "integer",
+            "title": "Columncount"
+          },
+          "missingCount": {
+            "type": "integer",
+            "title": "Missingcount"
+          },
+          "missingPercentage": {
+            "type": "number",
+            "title": "Missingpercentage"
+          },
+          "duplicateRows": {
+            "type": "integer",
+            "title": "Duplicaterows"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/ColumnProfileOut"
+            },
+            "type": "array",
+            "title": "Columns"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rowCount",
+          "columnCount",
+          "missingCount",
+          "missingPercentage",
+          "duplicateRows",
+          "columns"
+        ],
+        "title": "DatasetProfileOut",
+        "description": "Dimensions et qualité du tableau, avec le détail par colonne."
+      },
+      "DatasetSummaryOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "UPLOADED",
+              "COLLECTED"
+            ],
+            "title": "Origin"
+          },
+          "latestVersion": {
+            "type": "integer",
+            "title": "Latestversion"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "origin",
+          "latestVersion",
+          "description"
+        ],
+        "title": "DatasetSummaryOut",
+        "description": "Résumé d'un jeu de données pour le catalogue."
+      },
       "DemoDatasetOut": {
         "properties": {
           "ref": {
@@ -862,6 +1853,70 @@
         ],
         "title": "FeatureImportanceOut"
       },
+      "FilterRequest": {
+        "properties": {
+          "filters": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/RangeFilter"
+                },
+                {
+                  "$ref": "#/components/schemas/SelectionFilter"
+                },
+                {
+                  "$ref": "#/components/schemas/ValueFilter"
+                },
+                {
+                  "$ref": "#/components/schemas/ContainsFilter"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "operator",
+                "mapping": {
+                  "between": "#/components/schemas/RangeFilter",
+                  "contains": "#/components/schemas/ContainsFilter",
+                  "equals": "#/components/schemas/ValueFilter",
+                  "in": "#/components/schemas/SelectionFilter"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Filters"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "filters"
+        ],
+        "title": "FilterRequest",
+        "description": "Critères cumulés sur la version demandée. Une liste vide conserve toutes les lignes."
+      },
+      "FrequencyOut": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "percentage": {
+            "type": "number",
+            "title": "Percentage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "count",
+          "percentage"
+        ],
+        "title": "FrequencyOut",
+        "description": "Effectif et pourcentage parmi les observations renseignées."
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -874,6 +1929,69 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "HistogramBinOut": {
+        "properties": {
+          "lower": {
+            "type": "number",
+            "title": "Lower"
+          },
+          "upper": {
+            "type": "number",
+            "title": "Upper"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lower",
+          "upper",
+          "count"
+        ],
+        "title": "HistogramBinOut",
+        "description": "Bornes et effectif d'un intervalle."
+      },
+      "HistogramOut": {
+        "properties": {
+          "x": {
+            "type": "string",
+            "title": "X"
+          },
+          "y": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Y"
+          },
+          "kind": {
+            "type": "string",
+            "const": "histogram",
+            "title": "Kind"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/HistogramBinOut"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "kind",
+          "data"
+        ],
+        "title": "HistogramOut"
       },
       "JobOut": {
         "properties": {
@@ -892,6 +2010,149 @@
           "status"
         ],
         "title": "JobOut"
+      },
+      "MapOut": {
+        "properties": {
+          "x": {
+            "type": "string",
+            "title": "X"
+          },
+          "y": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Y"
+          },
+          "kind": {
+            "type": "string",
+            "const": "map",
+            "title": "Kind"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/RegionValueOut"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "kind",
+          "data"
+        ],
+        "title": "MapOut"
+      },
+      "NumericStatisticsOut": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "number",
+            "title": "Type"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "mean": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean"
+          },
+          "median": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median"
+          },
+          "q1": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Q1"
+          },
+          "q3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Q3"
+          },
+          "min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min"
+          },
+          "max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max"
+          },
+          "std": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Std"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "count",
+          "mean",
+          "median",
+          "q1",
+          "q3",
+          "min",
+          "max",
+          "std"
+        ],
+        "title": "NumericStatisticsOut",
+        "description": "Statistiques numériques, avec null pour les mesures indéfinies."
       },
       "ParamOut": {
         "properties": {
@@ -964,6 +2225,7 @@
         ],
         "title": "ParamOut"
       },
+<<<<<<< HEAD
       "SignalOut": {
         "properties": {
           "firstSeen": {
@@ -997,6 +2259,281 @@
             "title": "Url"
           },
           "regionCode": {
+=======
+      "PreviewOut": {
+        "properties": {
+          "before": {
+            "$ref": "#/components/schemas/PreviewTableOut"
+          },
+          "after": {
+            "$ref": "#/components/schemas/PreviewTableOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "before",
+          "after"
+        ],
+        "title": "PreviewOut",
+        "description": "Aperçu de la version originale et du résultat temporaire de la recette."
+      },
+      "PreviewRequest": {
+        "properties": {
+          "datasetId": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Datasetid"
+          },
+          "version": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Version"
+          },
+          "recipe": {
+            "$ref": "#/components/schemas/RecipeIn"
+          },
+          "rows": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Rows",
+            "default": 20
+          }
+        },
+        "type": "object",
+        "required": [
+          "datasetId",
+          "version",
+          "recipe"
+        ],
+        "title": "PreviewRequest",
+        "description": "La limite de lignes porte uniquement sur l'affichage."
+      },
+      "PreviewTableOut": {
+        "properties": {
+          "rowCount": {
+            "type": "integer",
+            "title": "Rowcount"
+          },
+          "columnCount": {
+            "type": "integer",
+            "title": "Columncount"
+          },
+          "missingCount": {
+            "type": "integer",
+            "title": "Missingcount"
+          },
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Columns"
+          },
+          "rows": {
+            "items": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rowCount",
+          "columnCount",
+          "missingCount",
+          "columns",
+          "rows"
+        ],
+        "title": "PreviewTableOut",
+        "description": "Effectifs du tableau complet et premières lignes dans l'ordre des colonnes."
+      },
+      "ProfileOut": {
+        "properties": {
+          "profile": {
+            "$ref": "#/components/schemas/DatasetProfileOut"
+          },
+          "statistics": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/NumericStatisticsOut"
+                },
+                {
+                  "$ref": "#/components/schemas/CategoricalStatisticsOut"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Statistics"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/WarningOut"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "profile",
+          "statistics",
+          "warnings"
+        ],
+        "title": "ProfileOut",
+        "description": "Résultats de l'exploration d'une version du jeu de données."
+      },
+      "RangeFilter": {
+        "properties": {
+          "column": {
+            "type": "string",
+            "title": "Column"
+          },
+          "operator": {
+            "type": "string",
+            "const": "between",
+            "title": "Operator"
+          },
+          "min": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Min"
+          },
+          "max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Max"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "column",
+          "operator"
+        ],
+        "title": "RangeFilter",
+        "description": "Intervalle inclusif numérique ou calendaire, avec au moins une borne."
+      },
+      "RecipeIn": {
+        "properties": {
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/RecipeStepIn"
+            },
+            "type": "array",
+            "title": "Steps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "steps"
+        ],
+        "title": "RecipeIn",
+        "description": "Étapes dans leur ordre d'exécution."
+      },
+      "RecipeStepIn": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Key"
+          },
+          "params": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Params"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key"
+        ],
+        "title": "RecipeStepIn",
+        "description": "Clé du registre et paramètres de l'étape, sans état appris."
+      },
+      "RegionValueOut": {
+        "properties": {
+          "regionCode": {
+            "type": "string",
+            "title": "Regioncode"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "regionCode",
+          "value"
+        ],
+        "title": "RegionValueOut"
+      },
+      "ScatterOut": {
+        "properties": {
+          "x": {
+            "type": "string",
+            "title": "X"
+          },
+          "y": {
+>>>>>>> origin/main
             "anyOf": [
               {
                 "type": "string"
@@ -1005,6 +2542,7 @@
                 "type": "null"
               }
             ],
+<<<<<<< HEAD
             "title": "Regioncode"
           },
           "probability": {
@@ -1018,10 +2556,26 @@
           "classifier": {
             "type": "string",
             "title": "Classifier"
+=======
+            "title": "Y"
+          },
+          "kind": {
+            "type": "string",
+            "const": "scatter",
+            "title": "Kind"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ScatterPointOut"
+            },
+            "type": "array",
+            "title": "Data"
+>>>>>>> origin/main
           }
         },
         "type": "object",
         "required": [
+<<<<<<< HEAD
           "firstSeen",
           "publishedOn",
           "source",
@@ -1036,6 +2590,147 @@
         ],
         "title": "SignalOut",
         "description": "Un signal de veille classé (table ml.signals)."
+=======
+          "x",
+          "y",
+          "kind",
+          "data"
+        ],
+        "title": "ScatterOut"
+      },
+      "ScatterPointOut": {
+        "properties": {
+          "x": {
+            "type": "number",
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "title": "Y"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x",
+          "y"
+        ],
+        "title": "ScatterPointOut"
+      },
+      "SelectionFilter": {
+        "properties": {
+          "column": {
+            "type": "string",
+            "title": "Column"
+          },
+          "operator": {
+            "type": "string",
+            "const": "in",
+            "title": "Operator"
+          },
+          "values": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Values"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "column",
+          "operator",
+          "values"
+        ],
+        "title": "SelectionFilter",
+        "description": "Sélection d'une ou plusieurs valeurs exactes."
+      },
+      "TargetCorrelationsOut": {
+        "properties": {
+          "target": {
+            "type": "string",
+            "title": "Target"
+          },
+          "method": {
+            "type": "string",
+            "const": "pearson",
+            "title": "Method"
+          },
+          "correlations": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Correlations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "target",
+          "method",
+          "correlations"
+        ],
+        "title": "TargetCorrelationsOut",
+        "description": "Corrélations de Pearson définies avec la cible numérique."
+      },
+      "TimePointOut": {
+        "properties": {
+          "x": {
+            "type": "string",
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "title": "Y"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x",
+          "y"
+        ],
+        "title": "TimePointOut"
+      },
+      "TimeSeriesOut": {
+        "properties": {
+          "x": {
+            "type": "string",
+            "title": "X"
+          },
+          "y": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Y"
+          },
+          "kind": {
+            "type": "string",
+            "const": "timeseries",
+            "title": "Kind"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/TimePointOut"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "kind",
+          "data"
+        ],
+        "title": "TimeSeriesOut"
+>>>>>>> origin/main
       },
       "TrainingRequest": {
         "properties": {
@@ -1260,6 +2955,90 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "ValueFilter": {
+        "properties": {
+          "column": {
+            "type": "string",
+            "title": "Column"
+          },
+          "operator": {
+            "type": "string",
+            "const": "equals",
+            "title": "Operator"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "column",
+          "operator",
+          "value"
+        ],
+        "title": "ValueFilter",
+        "description": "Égalité textuelle ou booléenne."
+      },
+      "WarningOut": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "constant",
+              "highMissing",
+              "duplicate"
+            ],
+            "title": "Type"
+          },
+          "column": {
+            "type": "string",
+            "title": "Column"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "percentage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentage"
+          },
+          "duplicateOf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duplicateof"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "column",
+          "message"
+        ],
+        "title": "WarningOut",
+        "description": "Avertissement de qualité indépendant du choix d'une cible."
       }
     }
   }

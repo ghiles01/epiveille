@@ -1,6 +1,8 @@
 package fr.epiveille.mlclient;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import java.net.URI;
+import java.net.http.HttpClient;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -9,11 +11,16 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
+import org.springframework.http.MediaType;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.util.UriBuilder;
 
 /**
  * Client du service de calcul (ml-service). Toutes les communications avec lui passent ici.
@@ -32,7 +39,9 @@ public class MlServiceClient {
 
     @Autowired
     public MlServiceClient(@Value("${ml-service.url}") String baseUrl) {
-        this(RestClient.builder(), baseUrl);
+        // Évite la négociation h2c qui peut faire perdre le corps multipart à Uvicorn.
+        this(RestClient.builder().requestFactory(new JdkClientHttpRequestFactory(
+            HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build())), baseUrl);
     }
 
     /** Pour les tests : le builder peut être relié à un faux ml-service (MockRestServiceServer). */
@@ -50,12 +59,103 @@ public class MlServiceClient {
             .body(new ParameterizedTypeReference<List<AlgorithmInfo>>() {}));
     }
 
+    /** Transmet le fichier à ml-service en conservant son nom et son contenu binaire. */
+    public DatasetSummary uploadDataset(MultipartFile file) {
+        var parts = new LinkedMultiValueMap<String, Object>();
+        parts.add("file", file.getResource());
+        return call(() -> restClient.post()
+            .uri("/datasets")
+            .contentType(MediaType.MULTIPART_FORM_DATA)
+            .body(parts)
+            .retrieve()
+            .body(DatasetSummary.class));
+    }
+
+    /** Charge le profil de la version sélectionnée dans l'atelier. */
+    public ProfileResult profile(long datasetId, int version) {
+        return call(() -> restClient.get()
+            .uri("/datasets/{id}/versions/{version}/profile", datasetId, version)
+            .retrieve()
+            .body(ProfileResult.class));
+    }
+
+    /** Transmet les noms de colonnes comme valeurs de paramètres, même avec des caractères réservés. */
+    public ChartResult chart(long datasetId, int version, String kind, String x, String y) {
+        return call(() -> restClient.get()
+            .uri(uri -> chartUri(uri, datasetId, version, kind, x, y))
+            .retrieve()
+            .body(ChartResult.class));
+    }
+
+    /** Charge les coefficients et les effectifs de la matrice. */
+    public CorrelationMatrix correlations(long datasetId, int version, String method) {
+        return call(() -> restClient.get()
+            .uri("/datasets/{id}/versions/{version}/correlations?method={method}",
+                datasetId, version, method)
+            .retrieve()
+            .body(CorrelationMatrix.class));
+    }
+
+    /** Charge les coefficients associés à la cible choisie. */
+    public TargetCorrelations targetCorrelations(long datasetId, int version, String target) {
+        return call(() -> restClient.get()
+            .uri("/datasets/{id}/versions/{version}/correlations/target?target={target}",
+                datasetId, version, target)
+            .retrieve()
+            .body(TargetCorrelations.class));
+    }
+
+    /** Même sélection de version et de colonnes qu'en GET, avec les filtres dans le corps. */
+    public ProfileResult filteredProfile(long id, int version, FilterRequest filters) {
+        return call(() -> restClient.post()
+            .uri("/datasets/{id}/versions/{version}/profile", id, version)
+            .body(filters).retrieve().body(ProfileResult.class));
+    }
+
+    public ChartResult filteredChart(long id, int version, String kind, String x, String y,
+            FilterRequest filters) {
+        return call(() -> restClient.post()
+            .uri(uri -> chartUri(uri, id, version, kind, x, y))
+            .body(filters).retrieve().body(ChartResult.class));
+    }
+
+    private static URI chartUri(UriBuilder uri, long id, int version, String kind, String x, String y) {
+        var chart = uri.path("/datasets/{id}/versions/{version}/charts")
+            .queryParam("kind", "{kind}").queryParam("x", "{x}");
+        return y == null ? chart.build(id, version, kind, x)
+            : chart.queryParam("y", "{y}").build(id, version, kind, x, y);
+    }
+
+    public CorrelationMatrix filteredCorrelations(long id, int version, String method,
+            FilterRequest filters) {
+        return call(() -> restClient.post()
+            .uri("/datasets/{id}/versions/{version}/correlations?method={method}", id, version, method)
+            .body(filters).retrieve().body(CorrelationMatrix.class));
+    }
+
+    public TargetCorrelations filteredTarget(long id, int version, String target,
+            FilterRequest filters) {
+        return call(() -> restClient.post()
+            .uri("/datasets/{id}/versions/{version}/correlations/target?target={target}",
+                id, version, target)
+            .body(filters).retrieve().body(TargetCorrelations.class));
+    }
+
     /** Les jeux de démonstration utilisables pour l'entraînement. */
     public List<DemoDataset> trainingDatasets() {
         return call(() -> restClient.get()
             .uri("/training/datasets")
             .retrieve()
             .body(new ParameterizedTypeReference<List<DemoDataset>>() {}));
+    }
+
+    /** Demande un aperçu temporaire du prétraitement à ml-service. */
+    public PreviewResult preview(PreviewRequest request) {
+        return call(() -> restClient.post()
+            .uri("/preprocessing/preview")
+            .body(request)
+            .retrieve()
+            .body(PreviewResult.class));
     }
 
     /** Entraîne un modèle. La réponse arrive quand le calcul est terminé. */

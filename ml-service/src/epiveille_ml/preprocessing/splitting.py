@@ -6,13 +6,13 @@ Reste à coder : "temporal", indispensable pour les séries épidémiques.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from math import ceil
+from numbers import Real
 
-from epiveille_ml.core.errors import DataValidationError, NotImplementedYet
+import pandas as pd
 
-if TYPE_CHECKING:
-    import pandas as pd
-
+from epiveille_ml.core.errors import DataValidationError
+from epiveille_ml.data.epidemic import calendar
 
 SPLIT_METHODS = ("random", "stratified", "temporal")
 
@@ -33,7 +33,41 @@ def split(
     if method not in SPLIT_METHODS:
         raise DataValidationError(f"Méthode de séparation inconnue : {method}")
     if method == "temporal":
-        raise NotImplementedYet("Séparation temporelle", "lot 2")
+        if not time_column or time_column not in df.columns:
+            raise DataValidationError("Indiquez une colonne temporelle existante.")
+        if not isinstance(test_size, Real) or not 0 < test_size < 1:
+            raise DataValidationError("test_size doit être strictement compris entre 0 et 1.")
+
+        time = df[time_column]
+        if time.isna().any():
+            raise DataValidationError(f"Valeurs temporelles manquantes dans {time_column}.")
+
+        # La semaine 202647 de Sentinelles correspond à 2026-S47 au format commun.
+        text = time.astype(str).str.strip()
+        if text.str.fullmatch(r"\d{4}(?:-S)?\d{2}").all():
+            weeks = text.str.replace(r"^(\d{4})(\d{2})$", r"\1-S\2", regex=True)
+            try:
+                periods = weeks.map(calendar.monday)
+            except ValueError as exc:
+                raise DataValidationError(f"Semaine ISO invalide dans {time_column}.") from exc
+        else:
+            periods = pd.to_datetime(text, format="ISO8601", errors="coerce")
+            if periods.isna().any() or not text.str.match(r"\d{4}-\d{2}-\d{2}").all():
+                raise DataValidationError(f"Date invalide dans {time_column}.")
+            periods = periods.dt.normalize()
+
+        # Une période entière reste du même côté de la coupure pour toutes les régions.
+        ordered = periods.reset_index(drop=True).sort_values(kind="stable")
+        distinct = ordered.drop_duplicates()
+        if len(distinct) < 2:
+            raise DataValidationError("Il faut au moins deux périodes distinctes.")
+        count = ceil(len(distinct) * test_size)
+        if count >= len(distinct):
+            raise DataValidationError("test_size ne laisse aucune période pour l'entraînement.")
+        cutoff = distinct.iloc[-count]
+        train = df.iloc[ordered[ordered < cutoff].index].copy()
+        test = df.iloc[ordered[ordered >= cutoff].index].copy()
+        return train, test
 
     from sklearn.model_selection import train_test_split
 

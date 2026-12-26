@@ -23,6 +23,9 @@
   --surface: #ffffff;
   --bord: #e4e9ef;
   --erreur: #b42318;
+  --matrix-ink: #000;
+  --negative: #921f27;
+  --positive: #08526d;
   --ombre: 0 2px 6px rgba(16, 42, 55, 0.04), 0 10px 30px rgba(16, 42, 55, 0.07);
   --rayon: 16px;
   --titres: 'Space Grotesk', Inter, system-ui, sans-serif;

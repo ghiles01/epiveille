@@ -24,7 +24,8 @@ COPY alembic.ini ./
 COPY migrations ./migrations
 RUN pip install --no-deps -e .
 
-RUN useradd --create-home appuser
+RUN useradd --create-home appuser \
+    && install -d -o appuser -g appuser /data/storage /data/storage/datasets
 USER appuser
 
 EXPOSE 8000

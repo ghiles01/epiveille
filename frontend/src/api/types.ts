@@ -21,6 +21,24 @@ export type AlgorithmParam = MlSchemas['ParamOut']
 /** Jeu de démonstration (GET /api/training/datasets). */
 export type DemoDataset = MlSchemas['DemoDatasetOut']
 
+/** Résumé d'un jeu de données importé (POST /api/datasets). */
+export type DatasetSummary = MlSchemas['DatasetSummaryOut']
+
+/** Profil et statistiques d'une version du jeu de données. */
+export type ExplorationFilters = MlSchemas['FilterRequest']['filters']
+export type ProfileResult = MlSchemas['ProfileOut']
+export type ColumnProfile = MlSchemas['ColumnProfileOut']
+export type NumericStatistics = MlSchemas['NumericStatisticsOut']
+export type CategoricalStatistics = MlSchemas['CategoricalStatisticsOut']
+export type ChartResult = MlSchemas['ChartOut']
+export type CorrelationMatrix = MlSchemas['CorrelationMatrixOut']
+export type TargetCorrelations = MlSchemas['TargetCorrelationsOut']
+
+/** Simulation d'une recette (POST /api/preprocessing/preview). */
+export type PreviewRequest = MlSchemas['PreviewRequest']
+export type PreviewResult = MlSchemas['PreviewOut']
+export type PreviewTable = MlSchemas['PreviewTableOut']
+
 /** Demande d'entraînement (POST /api/training). requestedBy est rempli par le backend. */
 export type TrainingRequest = Omit<MlSchemas['TrainingRequest'], 'requestedBy'>
 

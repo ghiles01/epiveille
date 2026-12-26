@@ -2225,41 +2225,6 @@
         ],
         "title": "ParamOut"
       },
-<<<<<<< HEAD
-      "SignalOut": {
-        "properties": {
-          "firstSeen": {
-            "type": "string",
-            "format": "date",
-            "title": "Firstseen"
-          },
-          "publishedOn": {
-            "type": "string",
-            "format": "date",
-            "title": "Publishedon"
-          },
-          "source": {
-            "type": "string",
-            "title": "Source"
-          },
-          "kind": {
-            "type": "string",
-            "title": "Kind"
-          },
-          "title": {
-            "type": "string",
-            "title": "Title"
-          },
-          "summary": {
-            "type": "string",
-            "title": "Summary"
-          },
-          "url": {
-            "type": "string",
-            "title": "Url"
-          },
-          "regionCode": {
-=======
       "PreviewOut": {
         "properties": {
           "before": {
@@ -2533,7 +2498,6 @@
             "title": "X"
           },
           "y": {
->>>>>>> origin/main
             "anyOf": [
               {
                 "type": "string"
@@ -2542,21 +2506,6 @@
                 "type": "null"
               }
             ],
-<<<<<<< HEAD
-            "title": "Regioncode"
-          },
-          "probability": {
-            "type": "number",
-            "title": "Probability"
-          },
-          "relevant": {
-            "type": "boolean",
-            "title": "Relevant"
-          },
-          "classifier": {
-            "type": "string",
-            "title": "Classifier"
-=======
             "title": "Y"
           },
           "kind": {
@@ -2570,27 +2519,10 @@
             },
             "type": "array",
             "title": "Data"
->>>>>>> origin/main
           }
         },
         "type": "object",
         "required": [
-<<<<<<< HEAD
-          "firstSeen",
-          "publishedOn",
-          "source",
-          "kind",
-          "title",
-          "summary",
-          "url",
-          "regionCode",
-          "probability",
-          "relevant",
-          "classifier"
-        ],
-        "title": "SignalOut",
-        "description": "Un signal de veille classé (table ml.signals)."
-=======
           "x",
           "y",
           "kind",
@@ -2645,6 +2577,79 @@
         ],
         "title": "SelectionFilter",
         "description": "Sélection d'une ou plusieurs valeurs exactes."
+      },
+      "SignalOut": {
+        "properties": {
+          "firstSeen": {
+            "type": "string",
+            "format": "date",
+            "title": "Firstseen"
+          },
+          "publishedOn": {
+            "type": "string",
+            "format": "date",
+            "title": "Publishedon"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "regionCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regioncode"
+          },
+          "probability": {
+            "type": "number",
+            "title": "Probability"
+          },
+          "relevant": {
+            "type": "boolean",
+            "title": "Relevant"
+          },
+          "classifier": {
+            "type": "string",
+            "title": "Classifier"
+          }
+        },
+        "type": "object",
+        "required": [
+          "firstSeen",
+          "publishedOn",
+          "source",
+          "kind",
+          "title",
+          "summary",
+          "url",
+          "regionCode",
+          "probability",
+          "relevant",
+          "classifier"
+        ],
+        "title": "SignalOut",
+        "description": "Un signal de veille classé (table ml.signals)."
       },
       "TargetCorrelationsOut": {
         "properties": {
@@ -2730,7 +2735,6 @@
           "data"
         ],
         "title": "TimeSeriesOut"
->>>>>>> origin/main
       },
       "TrainingRequest": {
         "properties": {

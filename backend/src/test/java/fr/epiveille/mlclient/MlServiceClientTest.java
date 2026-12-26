@@ -34,7 +34,7 @@ class MlServiceClientTest {
 
     private static final TrainingRequest REQUEST = new TrainingRequest(
         "classification", "random_forest", "demo:breast_cancer", "diagnostic",
-        Map.of("n_estimators", 50), null, "user@epiveille.local");
+        Map.of("n_estimators", 50), null, null, "user@epiveille.local");
 
     private MockRestServiceServer server;
     private MlServiceClient client;

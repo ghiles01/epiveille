@@ -820,15 +820,13 @@
           "explicabilité"
         ],
         "summary": "Explain",
-        "description": "body : {\"model\": \"nom\", \"version\": 3, \"method\": \"shap\", \"params\": {...}, \"rows\": [...]}",
+        "description": "Explique un modèle de l'atelier avec une méthode du registre (famille « explain »).",
         "operationId": "explain_explain_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "type": "object",
-                "title": "Body"
+                "$ref": "#/components/schemas/ExplainRequest"
               }
             }
           },
@@ -840,9 +838,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "type": "object",
-                  "title": "Response Explain Explain Post"
+                  "$ref": "#/components/schemas/ExplainResult"
                 }
               }
             }
@@ -1835,6 +1831,117 @@
         ],
         "title": "DemoDatasetOut"
       },
+      "ExplainRequest": {
+        "properties": {
+          "modelId": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Modelid",
+            "examples": [
+              "3f2a9c1e5b7d4e6f8a0b1c2d3e4f5a6b"
+            ]
+          },
+          "method": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Method",
+            "examples": [
+              "shap"
+            ]
+          },
+          "params": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Params",
+            "examples": [
+              {
+                "interactions": false
+              }
+            ]
+          },
+          "rows": {
+            "type": "integer",
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Rows",
+            "description": "Nombre de lignes de la partie test à expliquer",
+            "default": 50
+          }
+        },
+        "type": "object",
+        "required": [
+          "modelId",
+          "method"
+        ],
+        "title": "ExplainRequest"
+      },
+      "ExplainResult": {
+        "properties": {
+          "modelId": {
+            "type": "string",
+            "title": "Modelid"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "family": {
+            "type": "string",
+            "title": "Family"
+          },
+          "algorithm": {
+            "type": "string",
+            "title": "Algorithm"
+          },
+          "target": {
+            "type": "string",
+            "title": "Target"
+          },
+          "rows": {
+            "type": "integer",
+            "title": "Rows"
+          },
+          "features": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Features"
+          },
+          "sample": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Sample"
+          },
+          "actual": {
+            "items": {},
+            "type": "array",
+            "title": "Actual"
+          },
+          "result": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Result"
+          }
+        },
+        "type": "object",
+        "required": [
+          "modelId",
+          "method",
+          "family",
+          "algorithm",
+          "target",
+          "rows",
+          "features",
+          "sample",
+          "actual",
+          "result"
+        ],
+        "title": "ExplainResult"
+      },
       "FeatureImportanceOut": {
         "properties": {
           "feature": {
@@ -2788,6 +2895,16 @@
             "description": "Part des lignes gardées pour le test",
             "default": 0.25
           },
+          "recipe": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecipeIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "requestedBy": {
             "anyOf": [
               {
@@ -2811,6 +2928,10 @@
       },
       "TrainingResult": {
         "properties": {
+          "modelId": {
+            "type": "string",
+            "title": "Modelid"
+          },
           "runId": {
             "anyOf": [
               {
@@ -2899,10 +3020,15 @@
           "durationSeconds": {
             "type": "number",
             "title": "Durationseconds"
+          },
+          "recipeSteps": {
+            "type": "integer",
+            "title": "Recipesteps"
           }
         },
         "type": "object",
         "required": [
+          "modelId",
           "runId",
           "experiment",
           "trackingWarning",
@@ -2916,7 +3042,8 @@
           "labels",
           "confusionMatrix",
           "featureImportances",
-          "durationSeconds"
+          "durationSeconds",
+          "recipeSteps"
         ],
         "title": "TrainingResult"
       },

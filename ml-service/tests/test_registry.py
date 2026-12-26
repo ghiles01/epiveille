@@ -79,4 +79,4 @@ def test_unknown_algorithm_is_not_found_and_key_error():
 
 def test_algorithm_not_coded_yet():
     with pytest.raises(NotImplementedYet, match="lot 2"):
-        registry.create("classification", "svm")
+        registry.create("explain", "ale")

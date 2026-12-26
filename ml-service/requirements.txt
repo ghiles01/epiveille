@@ -24,6 +24,8 @@ openpyxl>=3.1.5
 pandera[pandas]>=0.24.0
 scikit-learn>=1.5
 imbalanced-learn>=0.14.1
+# Explicabilité des modèles de l'atelier (T7)
+shap>=0.46
 # Modèle de prévision par quantiles (T2)
 lightgbm>=4.5
 

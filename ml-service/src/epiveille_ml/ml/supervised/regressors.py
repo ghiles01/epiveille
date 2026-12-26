@@ -1,10 +1,9 @@
-"""Algorithmes de régression. (Lot 2)"""
+"""Algorithmes de régression. (Lot 2, codés en T7)"""
 
 from __future__ import annotations
 
 from typing import Any
 
-from epiveille_ml.core.errors import NotImplementedYet
 from epiveille_ml.core.registry import Param, register
 
 
@@ -13,9 +12,12 @@ from epiveille_ml.core.registry import Param, register
     "linear",
     "Régression linéaire",
     description="Référence simple et interprétable.",
+    implemented=True,
 )
 def linear(**params: Any) -> Any:
-    raise NotImplementedYet("Régression linéaire", "lot 2")
+    from sklearn.linear_model import LinearRegression
+
+    return LinearRegression(**params)
 
 
 @register(
@@ -24,9 +26,15 @@ def linear(**params: Any) -> Any:
     "Ridge",
     description="Régression linéaire régularisée (L2).",
     params=(Param("alpha", "float", 1.0, "Régularisation", min=0.0),),
+    implemented=True,
 )
 def ridge(**params: Any) -> Any:
-    raise NotImplementedYet("Ridge", "lot 2")
+    from sklearn.linear_model import Ridge
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+
+    # La pénalité dépend de l'échelle des variables : on les met à la même échelle.
+    return make_pipeline(StandardScaler(), Ridge(**params))
 
 
 @register(
@@ -35,9 +43,15 @@ def ridge(**params: Any) -> Any:
     "Lasso",
     description="Régression linéaire régularisée (L1), sélectionne des variables.",
     params=(Param("alpha", "float", 1.0, "Régularisation", min=0.0),),
+    implemented=True,
 )
 def lasso(**params: Any) -> Any:
-    raise NotImplementedYet("Lasso", "lot 2")
+    from sklearn.linear_model import Lasso
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+
+    # La pénalité dépend de l'échelle des variables : on les met à la même échelle.
+    return make_pipeline(StandardScaler(), Lasso(**params))
 
 
 @register(
@@ -77,9 +91,12 @@ def random_forest_regressor(**params: Any) -> Any:
         Param("learning_rate", "float", 0.05, "Taux d'apprentissage", min=0.001, max=1.0),
         Param("random_state", "int", 42, "Graine aléatoire"),
     ),
+    implemented=True,
 )
 def gradient_boosting_regressor(**params: Any) -> Any:
-    raise NotImplementedYet("Gradient boosting", "lot 2")
+    from sklearn.ensemble import GradientBoostingRegressor
+
+    return GradientBoostingRegressor(**params)
 
 
 @register(
@@ -88,9 +105,14 @@ def gradient_boosting_regressor(**params: Any) -> Any:
     "SVR",
     description="SVM pour la régression (mise à l'échelle incluse).",
     params=(Param("C", "float", 1.0, "Régularisation (C)", min=0.001),),
+    implemented=True,
 )
 def svr(**params: Any) -> Any:
-    raise NotImplementedYet("SVR", "lot 2")
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+    from sklearn.svm import SVR
+
+    return make_pipeline(StandardScaler(), SVR(**params))
 
 
 @register(
@@ -99,6 +121,9 @@ def svr(**params: Any) -> Any:
     "K plus proches voisins",
     description="Moyenne des voisins les plus proches.",
     params=(Param("n_neighbors", "int", 5, "Nombre de voisins", min=1, max=200),),
+    implemented=True,
 )
 def knn_regressor(**params: Any) -> Any:
-    raise NotImplementedYet("K plus proches voisins", "lot 2")
+    from epiveille_ml.ml.supervised.classifiers import _knn
+
+    return _knn("KNeighborsRegressor", params)

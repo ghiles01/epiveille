@@ -35,5 +35,6 @@ def run_training(request: TrainingRequest) -> TrainingResult:
         params=request.params,
         test_size=request.test_size,
         requested_by=request.requested_by,
+        recipe=request.recipe.model_dump() if request.recipe else None,
     )
     return TrainingResult.from_outcome(outcome)

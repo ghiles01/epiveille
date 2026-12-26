@@ -202,7 +202,7 @@ export interface paths {
         put?: never;
         /**
          * Explain
-         * @description body : {"model": "nom", "version": 3, "method": "shap", "params": {...}, "rows": [...]}
+         * @description Explique un modèle de l'atelier avec une méthode du registre (famille « explain »).
          */
         post: operations["explain_explain_post"];
         delete?: never;
@@ -606,6 +606,61 @@ export interface components {
             /** Columns */
             columns: number;
         };
+        /** ExplainRequest */
+        ExplainRequest: {
+            /**
+             * Modelid
+             * @example 3f2a9c1e5b7d4e6f8a0b1c2d3e4f5a6b
+             */
+            modelId: string;
+            /**
+             * Method
+             * @example shap
+             */
+            method: string;
+            /**
+             * Params
+             * @example {
+             *       "interactions": false
+             *     }
+             */
+            params?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Rows
+             * @description Nombre de lignes de la partie test à expliquer
+             * @default 50
+             */
+            rows: number;
+        };
+        /** ExplainResult */
+        ExplainResult: {
+            /** Modelid */
+            modelId: string;
+            /** Method */
+            method: string;
+            /** Family */
+            family: string;
+            /** Algorithm */
+            algorithm: string;
+            /** Target */
+            target: string;
+            /** Rows */
+            rows: number;
+            /** Features */
+            features: string[];
+            /** Sample */
+            sample: {
+                [key: string]: unknown;
+            }[];
+            /** Actual */
+            actual: unknown[];
+            /** Result */
+            result: {
+                [key: string]: unknown;
+            };
+        };
         /** FeatureImportanceOut */
         FeatureImportanceOut: {
             /** Feature */
@@ -976,11 +1031,14 @@ export interface components {
              * @default 0.25
              */
             testSize: number;
+            recipe?: components["schemas"]["RecipeIn"] | null;
             /** Requestedby */
             requestedBy?: string | null;
         };
         /** TrainingResult */
         TrainingResult: {
+            /** Modelid */
+            modelId: string;
             /** Runid */
             runId: string | null;
             /** Experiment */
@@ -1014,6 +1072,8 @@ export interface components {
             featureImportances: components["schemas"]["FeatureImportanceOut"][];
             /** Durationseconds */
             durationSeconds: number;
+            /** Recipesteps */
+            recipeSteps: number;
         };
         /** ValidationError */
         ValidationError: {
@@ -1529,9 +1589,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
+                "application/json": components["schemas"]["ExplainRequest"];
             };
         };
         responses: {
@@ -1541,9 +1599,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["ExplainResult"];
                 };
             };
             /** @description Validation Error */

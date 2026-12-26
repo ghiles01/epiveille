@@ -26,6 +26,8 @@ logger = logging.getLogger(__name__)
 # avoir vérifié qu'il vient bien de scikit-learn.
 TRUSTED_SKOPS_TYPES = [
     "sklearn.tree._tree.Tree",  # arbres, forêts, gradient boosting
+    "sklearn.calibration._CalibratedClassifier",  # SVM (probabilités calibrées)
+    "sklearn.calibration._SigmoidCalibration",
 ]
 
 

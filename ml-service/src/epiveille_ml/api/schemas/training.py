@@ -5,6 +5,7 @@ from typing import Any, Literal
 from pydantic import Field
 
 from epiveille_ml.api.schemas.common import ApiModel
+from epiveille_ml.api.schemas.preprocessing import RecipeIn
 from epiveille_ml.data.demo import DemoDataset
 from epiveille_ml.ml.supervised.train import TrainingOutcome
 
@@ -20,6 +21,8 @@ class TrainingRequest(ApiModel):
     test_size: float = Field(
         0.25, ge=0.1, le=0.5, description="Part des lignes gardées pour le test"
     )
+    # Recette de prétraitement (T6), apprise sur l'entraînement seul. Vide : aucune.
+    recipe: RecipeIn | None = None
     # Rempli par le backend avec l'utilisateur connecté, pas par l'interface.
     requested_by: str | None = None
 
@@ -30,6 +33,8 @@ class FeatureImportanceOut(ApiModel):
 
 
 class TrainingResult(ApiModel):
+    # À donner à POST /explain pour expliquer ce modèle.
+    model_id: str
     run_id: str | None
     experiment: str
     # Message affiché quand le run n'a pas pu être enregistré dans MLflow.
@@ -45,6 +50,7 @@ class TrainingResult(ApiModel):
     confusion_matrix: list[list[int]]
     feature_importances: list[FeatureImportanceOut]
     duration_seconds: float
+    recipe_steps: int
 
     @classmethod
     def from_outcome(cls, outcome: TrainingOutcome) -> "TrainingResult":
@@ -52,6 +58,7 @@ class TrainingResult(ApiModel):
         if outcome.run_id is None:
             warning = "Résultat non enregistré dans MLflow : voir les logs de ml-service."
         return cls(
+            model_id=outcome.model_id,
             run_id=outcome.run_id,
             experiment=outcome.experiment,
             tracking_warning=warning,
@@ -69,6 +76,7 @@ class TrainingResult(ApiModel):
                 for name, value in outcome.feature_importances
             ],
             duration_seconds=outcome.duration_seconds,
+            recipe_steps=outcome.recipe_steps,
         )
 
 

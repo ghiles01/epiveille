@@ -66,7 +66,6 @@ def test_errors_have_a_detail_message(client, tmp_path, monkeypatch):
     cases = [
         ({"params": {"n_estimators": 5}}, 422, "au moins 10"),
         ({"testSize": 0.9}, 422, "testSize : "),
-        ({"algorithm": "svm", "params": {}}, 501, "lot 2"),
         ({"algorithm": "svm"}, 422, "Réglages inconnus"),
         ({"algorithm": "xgboost"}, 404, "Algorithme inconnu"),
         ({"dataset": "demo:titanic"}, 404, "Jeu de démonstration inconnu"),

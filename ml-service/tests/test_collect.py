@@ -12,6 +12,7 @@ import pytest
 from epiveille_ml.core.errors import DataValidationError
 from epiveille_ml.data.collect import collect
 from epiveille_ml.data.connectors.sentinelles import SentinellesConnector
+from epiveille_ml.db.models import Snapshot
 from epiveille_ml.db.repositories import observations as repo
 
 SAMPLE = (Path(__file__).parent / "data" / "sentinelles_extrait.csv").read_bytes()
@@ -23,6 +24,19 @@ def fake_download(monkeypatch):
     content = {"bytes": SAMPLE}
     monkeypatch.setattr(SentinellesConnector, "download", lambda self: content["bytes"])
     return content
+
+
+@pytest.fixture
+def db_session(db_session):
+    """La session de conftest.py, sans les instantanés déjà en base (vraies collectes).
+
+    Ils sont effacés dans la transaction du test (les observations suivent, ON DELETE
+    CASCADE) et reviennent au rollback de fin de test : la vraie base n'est pas touchée.
+    """
+    from sqlalchemy import delete
+
+    db_session.execute(delete(Snapshot))
+    return db_session
 
 
 def test_collect_saves_a_snapshot(db_session, fake_download):

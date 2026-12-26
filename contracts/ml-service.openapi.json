@@ -1039,6 +1039,111 @@
         }
       }
     },
+    "/signals": {
+      "get": {
+        "tags": [
+          "veille"
+        ],
+        "summary": "List Signals",
+        "description": "Les signaux vus pendant les « days » jours qui finissent à asOf (par défaut aujourd'hui).\n\nrelevantOnly (par défaut oui) : seulement les signaux jugés pertinents.\nregion : code INSEE ; renvoie les signaux de la région et les signaux nationaux.\nLes plus récents d'abord, puis les plus probablement pertinents.",
+        "operationId": "list_signals_signals_get",
+        "parameters": [
+          {
+            "name": "asOf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Asof"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 365,
+              "minimum": 1,
+              "default": 7,
+              "title": "Days"
+            }
+          },
+          {
+            "name": "relevantOnly",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true,
+              "title": "Relevantonly"
+            }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Region"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SignalOut"
+                  },
+                  "title": "Response List Signals Signals Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/training/datasets": {
       "get": {
         "tags": [
@@ -2120,6 +2225,41 @@
         ],
         "title": "ParamOut"
       },
+<<<<<<< HEAD
+      "SignalOut": {
+        "properties": {
+          "firstSeen": {
+            "type": "string",
+            "format": "date",
+            "title": "Firstseen"
+          },
+          "publishedOn": {
+            "type": "string",
+            "format": "date",
+            "title": "Publishedon"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "regionCode": {
+=======
       "PreviewOut": {
         "properties": {
           "before": {
@@ -2393,6 +2533,7 @@
             "title": "X"
           },
           "y": {
+>>>>>>> origin/main
             "anyOf": [
               {
                 "type": "string"
@@ -2401,6 +2542,21 @@
                 "type": "null"
               }
             ],
+<<<<<<< HEAD
+            "title": "Regioncode"
+          },
+          "probability": {
+            "type": "number",
+            "title": "Probability"
+          },
+          "relevant": {
+            "type": "boolean",
+            "title": "Relevant"
+          },
+          "classifier": {
+            "type": "string",
+            "title": "Classifier"
+=======
             "title": "Y"
           },
           "kind": {
@@ -2414,10 +2570,27 @@
             },
             "type": "array",
             "title": "Data"
+>>>>>>> origin/main
           }
         },
         "type": "object",
         "required": [
+<<<<<<< HEAD
+          "firstSeen",
+          "publishedOn",
+          "source",
+          "kind",
+          "title",
+          "summary",
+          "url",
+          "regionCode",
+          "probability",
+          "relevant",
+          "classifier"
+        ],
+        "title": "SignalOut",
+        "description": "Un signal de veille classé (table ml.signals)."
+=======
           "x",
           "y",
           "kind",
@@ -2557,6 +2730,7 @@
           "data"
         ],
         "title": "TimeSeriesOut"
+>>>>>>> origin/main
       },
       "TrainingRequest": {
         "properties": {

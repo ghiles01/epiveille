@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0" xml:base="https://www.santepubliquefrance.fr/">
+  <channel>
+    <title>actualité</title>
+    <link>https://www.santepubliquefrance.fr/</link>
+    <description/>
+    <language>fr</language>
+    <item>
+      <title>Grippe, Covid-19, bronchiolite : à l'approche des fêtes, restons vigilants et adoptons les gestes barrières</title>
+      <link>https://www.santepubliquefrance.fr/les-actualites/grippe-covid-19-bronchiolite-a-lapproche-des-fetes-restons-vigilants-et-adoptons-les-gestes</link>
+      <description>&lt;p&gt;Alors que la grippe est désormais en phase épidémique dans tout l'Hexagone, Santé publique France rappelle l'importance des gestes barrières.&lt;/p&gt;</description>
+      <pubDate/>
+      <guid isPermaLink="false">33f77aa8-1bb5-4ceb-bac4-201f13d6885b</guid>
+    </item>
+    <item>
+      <title>Comment limiter les risques d’intoxication alimentaire ?</title>
+      <link>https://www.santepubliquefrance.fr/les-actualites/comment-limiter-les-risques-dintoxication-alimentaire</link>
+      <description>&lt;p&gt;&lt;span&gt;A l’approche des fêtes de fin d’année, Santé publique France rappelle 5 gestes simples.&lt;/span&gt;&lt;/p&gt;</description>
+      <pubDate/>
+      <guid isPermaLink="false">6f0fef49-10f3-44be-9218-9887791fd015</guid>
+    </item>
+    <item>
+      <title>Bronchiolite : passage en phase épidémique en Bretagne</title>
+      <link>https://www.santepubliquefrance.fr/les-actualites/bronchiolite-bretagne</link>
+      <description>&lt;p&gt;Les passages aux urgences pour bronchiolite augmentent en Bretagne.&lt;/p&gt;</description>
+      <pubDate/>
+      <guid isPermaLink="false">exemple-ajoute-a-la-main</guid>
+    </item>
+  </channel>
+</rss>

@@ -27,11 +27,13 @@ def observations():
 class FakeSteps:
     """Remplace collecte, base et backend ; garde ce qu'on leur a passé."""
 
-    def __init__(self, observations, failing=()):
+    def __init__(self, observations, failing=(), veille_error=None):
         self.observations = observations
         self.failing = set(failing)
+        self.veille_error = veille_error
         self.saved = None
         self.events = []
+        self.veille_dates = []
 
     def collect(self, source, as_of):
         if source in self.failing:
@@ -49,6 +51,12 @@ class FakeSteps:
         self.events.append((event, payload))
         return True
 
+    def veille(self, as_of):
+        self.veille_dates.append(as_of)
+        if self.veille_error:
+            raise self.veille_error
+        return {"signals": 3, "relevant": 1}
+
     def run(self, **kwargs):
         return weekly.run_cycle(
             AS_OF,
@@ -57,6 +65,7 @@ class FakeSteps:
             load_observations=self.load,
             save_forecasts=self.save,
             notify=self.notify,
+            veille=self.veille,
             **kwargs,
         )
 
@@ -89,6 +98,21 @@ def test_cycle_saves_forecasts_and_notifies_the_backend(observations):
     assert summary["stale"] is False
     assert summary["backendNotified"] is True
     assert [item["source"] for item in summary["sources"]] == list(SOURCES)
+
+
+def test_cycle_runs_the_veille_and_reports_it(observations):
+    steps = FakeSteps(observations)
+    summary = steps.run()
+    assert steps.veille_dates == [AS_OF]
+    assert summary["veille"] == {"signals": 3, "relevant": 1}
+
+
+def test_a_broken_veille_does_not_stop_the_cycle(observations):
+    steps = FakeSteps(observations, veille_error=ConnectionError("réseau coupé"))
+    summary = steps.run()
+    assert summary["veille"] == {"error": "réseau coupé"}
+    assert summary["forecasts"] > 0
+    assert summary["backendNotified"] is True
 
 
 def test_a_broken_source_does_not_stop_the_cycle(observations):

@@ -4,6 +4,7 @@ Seul le backend l'appelle (jeton interne) : il a déjà vérifié le JWT et le r
 et il garde l'historique des conversations.
 """
 
+import uuid
 from functools import lru_cache
 from typing import Annotated, Literal
 
@@ -15,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
 from epiveille_agents import __version__
+from epiveille_agents.agents.veille import build_veille_graph, demande
 from epiveille_agents.config import Settings, get_settings
 from epiveille_agents.errors import NotImplementedYet
 from epiveille_agents.graph import build_graph
@@ -67,12 +69,43 @@ def check_internal_token(
         raise HTTPException(status_code=401, detail="Jeton interne absent ou invalide.")
 
 
+class VeilleIn(ApiModel):
+    region: str | None = Field(default=None, pattern=r"^\d{2}$")
+    days: int = Field(default=7, ge=1, le=365)
+
+
+class VeilleOut(ApiModel):
+    answer: str
+    steps: list[Step]
+
+
+@lru_cache
+def get_tools() -> list:
+    settings = get_settings()
+    ml = httpx.Client(base_url=settings.ml_service_url, timeout=settings.http_timeout)
+    return build_tools(ml)
+
+
 @lru_cache
 def get_graph():
     """Le graphe des agents, construit une seule fois : sa mémoire dure tant que le service tourne."""
-    settings = get_settings()
-    ml = httpx.Client(base_url=settings.ml_service_url, timeout=settings.http_timeout)
-    return build_graph(build_llm(settings), build_tools(ml))
+    return build_graph(build_llm(get_settings()), get_tools())
+
+
+@lru_cache
+def get_veille_graph():
+    """Le graphe de l'agent Veille (T18)."""
+    return build_veille_graph(build_llm(get_settings()), get_tools())
+
+
+def steps_of(messages) -> list[Step]:
+    """Les outils appelés depuis la dernière question (la mémoire contient aussi les précédentes)."""
+    start = max(i for i, message in enumerate(messages) if isinstance(message, HumanMessage))
+    return [
+        Step(tool=call["name"], arguments=call["args"])
+        for message in messages[start:]
+        for call in getattr(message, "tool_calls", [])
+    ]
 
 
 @app.get("/health", tags=["santé"])
@@ -100,11 +133,29 @@ def chat(body: ChatIn, settings: SettingsDep) -> ChatOut:
         },
     )
     messages = result["messages"]
-    # Seulement les étapes de cette question (la mémoire contient aussi les précédentes).
-    start = max(i for i, message in enumerate(messages) if isinstance(message, HumanMessage))
-    steps = [
-        Step(tool=call["name"], arguments=call["args"])
-        for message in messages[start:]
-        for call in getattr(message, "tool_calls", [])
-    ]
-    return ChatOut(conversation_id=body.conversation_id, answer=messages[-1].content, steps=steps)
+    return ChatOut(
+        conversation_id=body.conversation_id,
+        answer=messages[-1].content,
+        steps=steps_of(messages),
+    )
+
+
+@app.post(
+    "/veille/resume",
+    response_model=VeilleOut,
+    response_model_by_alias=True,
+    dependencies=[Depends(check_internal_token)],
+    tags=["agents"],
+)
+def veille_summary(body: VeilleIn, settings: SettingsDep) -> VeilleOut:
+    """L'agent Veille (T18) résume les signaux pertinents de la période, pour une région ou
+    pour toute la France. Chaque appel est indépendant (pas de mémoire de conversation)."""
+    result = get_veille_graph().invoke(
+        {"messages": [HumanMessage(demande(body.region, body.days))], "role": "USER"},
+        config={
+            "configurable": {"thread_id": f"veille-{uuid.uuid4()}"},
+            "recursion_limit": 2 * settings.max_steps + 1,
+        },
+    )
+    messages = result["messages"]
+    return VeilleOut(answer=messages[-1].content, steps=steps_of(messages))

@@ -22,12 +22,16 @@ class State(MessagesState):
     role: str
 
 
-def build_graph(llm, tools, checkpointer=None):
-    """agent --(veut un outil)--> outils --> agent --(a fini)--> fin"""
+def build_graph(llm, tools, checkpointer=None, consignes: str = CONSIGNES):
+    """agent --(veut un outil)--> outils --> agent --(a fini)--> fin
+
+    consignes : le rôle de l'agent ; par défaut l'assistant général. Un agent spécialisé
+    (agents/veille.py…) passe les siennes, avec seulement ses outils.
+    """
     llm_with_tools = llm.bind_tools(tools)
 
     def agent(state: State) -> dict:
-        messages = [("system", CONSIGNES + f" Rôle de l'utilisateur : {state['role']}.")]
+        messages = [("system", consignes + f" Rôle de l'utilisateur : {state['role']}.")]
         return {"messages": [llm_with_tools.invoke(messages + state["messages"])]}
 
     graph = StateGraph(State)

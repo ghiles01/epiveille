@@ -29,12 +29,13 @@ explications. Le ML reste invisible pour le médecin.
 
 | Fichier | Rôle | État |
 |---|---|---|
-| `src/epiveille_agents/api/main.py` | routes `GET /health` et `POST /chat` | `/chat` renvoie 501 jusqu'à T13 |
+| `src/epiveille_agents/api/main.py` | routes `GET /health`, `POST /chat` et `POST /veille/resume` (T18) | fait |
 | `src/epiveille_agents/graph.py` | le graphe LangGraph (qui parle après qui) | à coder (T13) |
 | `src/epiveille_agents/tools.py` | les outils, une fonction par route de ml-service | à coder (T13) |
 | `src/epiveille_agents/llm.py` | choix du modèle de langage (Groq gratuit par défaut) | à coder (T13) |
 | `src/epiveille_agents/config.py` | variables d'environnement | fait |
 | `src/epiveille_agents/errors.py` | `NotImplementedYet` → réponse 501 | fait |
+| `src/epiveille_agents/agents/veille.py` | agent Veille : consignes, outil `lister_signaux_veille`, graphe | fait (T18) |
 | `tests/` | tests sans vrai LLM ni réseau | fait |
 
 ## Les 8 agents prévus
@@ -46,7 +47,7 @@ explications. Le ML reste invisible pour le médecin.
 | T15 | MLOps | surveiller et réentraîner les modèles (l'admin valide) |
 | T16 | Alerte et bulletin | alertes et bouton « Rapport » |
 | T17 | Vérificateur | recalculer chaque chiffre avant affichage |
-| T18 | Veille | chercher des signaux extérieurs |
+| T18 | Veille | résumer les signaux extérieurs classés chaque lundi par ml-service (`GET /signals`) |
 | T19 | Juge | décider si un signal mérite d'entrer dans le modèle |
 
 ## Variables du `.env`

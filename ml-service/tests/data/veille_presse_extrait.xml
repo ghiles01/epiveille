@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Franceinfo - Santé</title>
+    <link>https://www.franceinfo.fr/sante/</link>
+    <description>Exemple réduit d'un flux de presse (décembre 2026)</description>
+    <item>
+      <title>Grippe : les urgences d&#x2019;Île-de-France sous tension</title>
+      <description>Les passages pour syndrome grippal ont doublé en une semaine en &#xCE;le-de-France.</description>
+      <pubDate>Mon, 21 Dec 2026 07:30:00 GMT</pubDate>
+      <link>https://www.franceinfo.fr/sante/grippe-urgences-ile-de-france.html</link>
+    </item>
+    <item>
+      <title>Un nouveau traitement contre la migraine autorisé</title>
+      <description>&lt;p&gt;L'Agence européenne du médicament a donné son feu vert.&lt;/p&gt;</description>
+      <pubDate>Sat, 19 Dec 2026 10:00:00 +0100</pubDate>
+      <link>https://www.franceinfo.fr/sante/migraine-traitement.html</link>
+    </item>
+    <item>
+      <title>Article publié après la date de collecte</title>
+      <description>Ne doit jamais être lu par la plateforme au 21 décembre.</description>
+      <pubDate>Tue, 22 Dec 2026 09:00:00 +0100</pubDate>
+      <link>https://www.franceinfo.fr/sante/futur.html</link>
+    </item>
+    <item>
+      <title>Date illisible</title>
+      <description>La date de collecte la remplace.</description>
+      <pubDate>pas une date</pubDate>
+      <link>https://www.franceinfo.fr/sante/date-illisible.html</link>
+    </item>
+    <item>
+      <title>Doublon du premier article</title>
+      <description>Même adresse que le premier article : il n'est gardé qu'une fois.</description>
+      <pubDate>Mon, 21 Dec 2026 06:00:00 GMT</pubDate>
+      <link>https://www.franceinfo.fr/sante/grippe-urgences-ile-de-france.html</link>
+    </item>
+  </channel>
+</rss>

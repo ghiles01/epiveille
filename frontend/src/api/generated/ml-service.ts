@@ -735,40 +735,6 @@ export interface components {
             help: string;
         };
         /**
-<<<<<<< HEAD
-         * SignalOut
-         * @description Un signal de veille classé (table ml.signals).
-         */
-        SignalOut: {
-            /**
-             * Firstseen
-             * Format: date
-             */
-            firstSeen: string;
-            /**
-             * Publishedon
-             * Format: date
-             */
-            publishedOn: string;
-            /** Source */
-            source: string;
-            /** Kind */
-            kind: string;
-            /** Title */
-            title: string;
-            /** Summary */
-            summary: string;
-            /** Url */
-            url: string;
-            /** Regioncode */
-            regionCode: string | null;
-            /** Probability */
-            probability: number;
-            /** Relevant */
-            relevant: boolean;
-            /** Classifier */
-            classifier: string;
-=======
          * PreviewOut
          * @description Aperçu de la version originale et du résultat temporaire de la recette.
          */
@@ -902,6 +868,40 @@ export interface components {
             values: string[];
         };
         /**
+         * SignalOut
+         * @description Un signal de veille classé (table ml.signals).
+         */
+        SignalOut: {
+            /**
+             * Firstseen
+             * Format: date
+             */
+            firstSeen: string;
+            /**
+             * Publishedon
+             * Format: date
+             */
+            publishedOn: string;
+            /** Source */
+            source: string;
+            /** Kind */
+            kind: string;
+            /** Title */
+            title: string;
+            /** Summary */
+            summary: string;
+            /** Url */
+            url: string;
+            /** Regioncode */
+            regionCode: string | null;
+            /** Probability */
+            probability: number;
+            /** Relevant */
+            relevant: boolean;
+            /** Classifier */
+            classifier: string;
+        };
+        /**
          * TargetCorrelationsOut
          * @description Corrélations de Pearson définies avec la cible numérique.
          */
@@ -938,7 +938,6 @@ export interface components {
             kind: "timeseries";
             /** Data */
             data: components["schemas"]["TimePointOut"][];
->>>>>>> origin/main
         };
         /** TrainingRequest */
         TrainingRequest: {

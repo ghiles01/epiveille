@@ -8,6 +8,7 @@ import { DynamicParamsForm } from '../../components/forms/DynamicParamsForm'
 import { initialDraft, toParamValues } from '../../components/forms/params'
 import { PagePlaceholder } from '../../components/layout/PagePlaceholder'
 import { describeError, useApi } from '../../hooks/useApi'
+import { ExplainPanel } from '../explain/ExplainPanel'
 import { TrainingResultView } from './TrainingResultView'
 
 /**
@@ -28,11 +29,13 @@ export function TrainingPage() {
       endpoints={[
         'GET /api/training/datasets (fait)',
         'POST /api/training (fait, synchrone)',
+        'POST /api/explain (fait : SHAP, importance, contrefactuels)',
         'POST /api/analyses : calcul en arrière-plan pour les gros jeux',
         'Jeux importés à la place des jeux de démonstration (lot 1)',
       ]}
       files={[
-        'ml-service/src/epiveille_ml/ml/supervised/classifiers.py (exemple : random_forest)',
+        'ml-service/src/epiveille_ml/ml/supervised/classifiers.py et regressors.py',
+        'ml-service/src/epiveille_ml/explain/ (SHAP, importance, contrefactuels)',
         'ml-service/src/epiveille_ml/ml/supervised/train.py',
         'ml-service/src/epiveille_ml/ml/supervised/evaluation.py (validation croisée)',
         'ml-service/src/epiveille_ml/preprocessing/splitting.py (séparation temporelle)',
@@ -211,7 +214,13 @@ function TrainingForm({ family, algorithms, datasets }: TrainingFormProps) {
         )}
       </form>
 
-      {result && <TrainingResultView result={result} />}
+      {result && (
+        <>
+          <TrainingResultView result={result} />
+          {/* key : un nouvel entraînement repart d'un panneau d'explication neuf. */}
+          <ExplainPanel key={result.modelId} modelId={result.modelId} family={family} />
+        </>
+      )}
     </>
   )
 }

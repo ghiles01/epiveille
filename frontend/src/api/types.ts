@@ -47,6 +47,10 @@ export type TrainingResult = MlSchemas['TrainingResult']
 
 export type FeatureImportance = MlSchemas['FeatureImportanceOut']
 
+/** Explication d'un modèle de l'atelier (T7). result dépend de la méthode : voir explain/. */
+export type ExplainRequest = MlSchemas['ExplainRequest']
+export type ExplainResult = MlSchemas['ExplainResult']
+
 export type SupervisedTask = TrainingRequest['family']
 
 /** Valeur d'un réglage envoyée au serveur (null : valeur par défaut). */

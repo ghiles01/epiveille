@@ -167,6 +167,15 @@ public class MlServiceClient {
             .body(TrainingResult.class));
     }
 
+    /** Explique un modèle entraîné dans l'atelier (SHAP, importance, contrefactuels). */
+    public ExplainResult explain(ExplainRequest request) {
+        return call(() -> restClient.post()
+            .uri("/explain")
+            .body(request)
+            .retrieve()
+            .body(ExplainResult.class));
+    }
+
     /** Exécute un appel et traduit ses erreurs en réponses HTTP pour l'interface. */
     private <T> T call(Supplier<T> request) {
         try {

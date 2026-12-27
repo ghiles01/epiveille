@@ -1392,3 +1392,22 @@
 .logo-dark .logo-tagline {
   color: rgba(255, 255, 255, 0.7);
 }
+
+/* Explicabilité (T7) : contributions SHAP et contrefactuels */
+.shap-up {
+  color: #b42318;
+  font-variant-numeric: tabular-nums;
+}
+
+.shap-down {
+  color: #1d6fb8;
+  font-variant-numeric: tabular-nums;
+}
+
+.plain-list {
+  padding-left: 1.2rem;
+}
+
+.counterfactual + .counterfactual {
+  margin-top: 1rem;
+}

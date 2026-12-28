@@ -59,6 +59,41 @@ def test_training_is_reproducible(tracking):
     assert first.evaluation.metrics == second.evaluation.metrics
 
 
+def test_training_registers_only_runs_recorded_in_mlflow(tracking, monkeypatch):
+    registered = []
+    monkeypatch.setattr(
+        train_module, "register_model", lambda run_id, name: registered.append((run_id, name))
+    )
+
+    outcome = train("classification", "random_forest", "demo:breast_cancer", "diagnostic", FAST)
+
+    assert registered == [("run-test-1", "atelier-classification-random_forest")]
+    assert outcome.run_id == "run-test-1"
+
+    monkeypatch.setattr(train_module, "log_run", lambda *args, **kwargs: None)
+    registered.clear()
+    local_outcome = train(
+        "classification", "random_forest", "demo:breast_cancer", "diagnostic", FAST
+    )
+
+    assert local_outcome.run_id is None
+    assert registered == []
+
+
+def test_registry_unavailability_does_not_stop_training(tracking, monkeypatch):
+    from epiveille_ml.lifecycle import registry
+
+    def unavailable_client(tracking_uri):
+        raise ConnectionError("MLflow is unreachable")
+
+    monkeypatch.setattr(train_module, "register_model", registry.register_model)
+    monkeypatch.setattr(registry, "MlflowClient", unavailable_client)
+
+    outcome = train("classification", "random_forest", "demo:breast_cancer", "diagnostic", FAST)
+
+    assert outcome.run_id == "run-test-1"
+
+
 @pytest.mark.parametrize(
     ("family", "dataset", "target", "message"),
     [

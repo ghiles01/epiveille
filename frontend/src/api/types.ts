@@ -47,6 +47,18 @@ export type TrainingResult = MlSchemas['TrainingResult']
 
 export type FeatureImportance = MlSchemas['FeatureImportanceOut']
 
+/** Détails d'une version MLflow après sa promotion au rang de champion. */
+export interface RegisteredModelVersion {
+  name: string
+  version: number
+  runId: string
+  source: string
+  status: string
+  aliases: Record<string, string>
+  metrics: Record<string, number>
+  tags: Record<string, string>
+}
+
 /** Explication d'un modèle de l'atelier (T7). result dépend de la méthode : voir explain/. */
 export type ExplainRequest = MlSchemas['ExplainRequest']
 export type ExplainResult = MlSchemas['ExplainResult']

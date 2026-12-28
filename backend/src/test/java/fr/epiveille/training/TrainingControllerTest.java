@@ -12,8 +12,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import fr.epiveille.config.SecurityConfig;
+import fr.epiveille.model.ModelController;
 import fr.epiveille.mlclient.DemoDataset;
 import fr.epiveille.mlclient.MlServiceClient;
+import fr.epiveille.mlclient.ModelSummary;
+import fr.epiveille.mlclient.RegisteredModelVersion;
 import fr.epiveille.mlclient.TrainingRequest;
 import fr.epiveille.mlclient.TrainingResult;
 import fr.epiveille.support.TestUsers;
@@ -34,7 +37,7 @@ import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.server.ResponseStatusException;
 
 /** Le backend transmet la demande à ml-service, avec l'identité de l'utilisateur connecté. */
-@WebMvcTest(TrainingController.class)
+@WebMvcTest({TrainingController.class, ModelController.class})
 @Import(SecurityConfig.class)
 class TrainingControllerTest {
 
@@ -115,6 +118,51 @@ class TrainingControllerTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$[0].ref").value("demo:breast_cancer"))
             .andExpect(jsonPath("$[0].rows").value(569));
+    }
+
+    @Test
+    void modelsEndpointRelaysMlflowData() throws Exception {
+        given(ml.models()).willReturn(List.of(
+            new ModelSummary("atelier-classification-random_forest", "classification",
+                2, 3, "accuracy", 0.91, 0.96)));
+
+        mvc.perform(get("/api/models").with(TestUsers.user()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].name").value("atelier-classification-random_forest"))
+            .andExpect(jsonPath("$[0].championVersion").value(2))
+            .andExpect(jsonPath("$[0].challengerVersion").value(3))
+            .andExpect(jsonPath("$[0].challengerScore").value(0.96));
+    }
+
+    @Test
+    void onlyAdminCanPromoteAChallenger() throws Exception {
+        given(ml.promote("atelier-classification-random_forest", 3)).willReturn(
+            new RegisteredModelVersion("atelier-classification-random_forest", 3, "run-3",
+                "runs:/run-3/model", "READY", Map.of("challenger", "3", "champion", "3"),
+                Map.of("accuracy", 0.96), Map.of("family", "classification")));
+
+        mvc.perform(post("/api/models/atelier-classification-random_forest/promote?version=3")
+                .with(TestUsers.user()))
+            .andExpect(status().isForbidden());
+
+        mvc.perform(post("/api/models/atelier-classification-random_forest/promote?version=3")
+                .with(TestUsers.admin()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.version").value(3))
+            .andExpect(jsonPath("$.aliases.champion").value("3"));
+
+        verify(ml).promote("atelier-classification-random_forest", 3);
+    }
+
+    @Test
+    void promotionErrorKeepsItsHttpStatusAndMessage() throws Exception {
+        given(ml.promote("missing-model", 4)).willThrow(new ResponseStatusException(
+            HttpStatusCode.valueOf(404), "Modèle ou version inconnue : missing-model v4"));
+
+        mvc.perform(post("/api/models/missing-model/promote?version=4")
+                .with(TestUsers.admin()))
+            .andExpect(status().is(404))
+            .andExpect(status().reason("Modèle ou version inconnue : missing-model v4"));
     }
 
     private static TrainingResult sampleResult() {

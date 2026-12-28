@@ -25,6 +25,7 @@ from typing import TYPE_CHECKING, Any, Literal
 from epiveille_ml.core import registry
 from epiveille_ml.core.errors import DataValidationError
 from epiveille_ml.data.loader import load_dataset
+from epiveille_ml.lifecycle.registry import register_model
 from epiveille_ml.lifecycle.tracking import log_run
 from epiveille_ml.ml.supervised import store
 from epiveille_ml.ml.supervised.evaluation import (
@@ -174,6 +175,8 @@ def train(
         model=model,
         sample=X_train.head(5),
     )
+    if run_id is not None:
+        register_model(run_id, f"atelier-{family}-{algorithm}")
 
     # 6. On garde le modèle pour l'expliquer ensuite.
     model_id = run_id or f"{store.LOCAL_PREFIX}{uuid.uuid4().hex[:12]}"

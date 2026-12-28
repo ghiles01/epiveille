@@ -89,6 +89,46 @@ class MlServiceClientTest {
         server.verify();
     }
 
+    @Test
+    void modelsAndPromotionAreRelayedToMlService() {
+        server.expect(requestTo("http://ml-service:8000/models"))
+            .andExpect(method(HttpMethod.GET))
+            .andRespond(withSuccess("""
+                [{"name":"atelier-classification-random_forest","kind":"classification",
+                  "championVersion":2,"challengerVersion":3,"metric":"accuracy",
+                  "championScore":0.91,"challengerScore":0.96}]
+                """, MediaType.APPLICATION_JSON));
+        server.expect(requestTo("http://ml-service:8000/models/atelier-classification-random_forest/promote?version=3"))
+            .andExpect(method(HttpMethod.POST))
+            .andRespond(withSuccess("""
+                {"name":"atelier-classification-random_forest","version":3,"runId":"run-3",
+                 "source":"runs:/run-3/model","status":"READY",
+                 "aliases":{"challenger":"3","champion":"3"},
+                 "metrics":{"accuracy":0.96},"tags":{"family":"classification"}}
+                """, MediaType.APPLICATION_JSON));
+
+        assertThat(client.models()).containsExactly(new ModelSummary(
+            "atelier-classification-random_forest", "classification", 2, 3, "accuracy", 0.91, 0.96));
+        assertThat(client.promote("atelier-classification-random_forest", 3))
+            .isEqualTo(new RegisteredModelVersion(
+                "atelier-classification-random_forest", 3, "run-3", "runs:/run-3/model", "READY",
+                Map.of("challenger", "3", "champion", "3"), Map.of("accuracy", 0.96),
+                Map.of("family", "classification")));
+        server.verify();
+    }
+
+    @Test
+    void promotionErrorsAreRelayedWithTheirStatusAndMessage() {
+        server.expect(requestTo("http://ml-service:8000/models/missing/promote?version=4"))
+            .andExpect(method(HttpMethod.POST))
+            .andRespond(withStatus(HttpStatusCode.valueOf(404))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body("{\"detail\":\"Modèle ou version inconnue : missing v4\"}"));
+
+        assertStatus(() -> client.promote("missing", 4), 404, "Modèle ou version inconnue : missing v4");
+        server.verify();
+    }
+
     /** Vérifie le contrat JSON propre à chaque graphique et l'absence de y si inutile. */
     @Test
     void chartsAreReadByKind() {

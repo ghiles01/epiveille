@@ -167,6 +167,22 @@ public class MlServiceClient {
             .body(TrainingResult.class));
     }
 
+    /** Liste les modèles enregistrés et leurs versions champion/challenger. */
+    public List<ModelSummary> models() {
+        return call(() -> restClient.get()
+            .uri("/models")
+            .retrieve()
+            .body(new ParameterizedTypeReference<List<ModelSummary>>() {}));
+    }
+
+    /** Promeut une version au rang de champion dans le registre MLflow. */
+    public RegisteredModelVersion promote(String name, int version) {
+        return call(() -> restClient.post()
+            .uri("/models/{name}/promote?version={version}", name, version)
+            .retrieve()
+            .body(RegisteredModelVersion.class));
+    }
+
     /** Explique un modèle entraîné dans l'atelier (SHAP, importance, contrefactuels). */
     public ExplainResult explain(ExplainRequest request) {
         return call(() -> restClient.post()

@@ -33,6 +33,7 @@ def tracking(monkeypatch: pytest.MonkeyPatch) -> FakeTracking:
     """À demander dans un test qui entraîne un modèle : aucun appel réel à MLflow."""
     fake = FakeTracking()
     monkeypatch.setattr(train_module, "log_run", fake)
+    monkeypatch.setattr(train_module, "register_model", lambda *args: None)
     return fake
 
 

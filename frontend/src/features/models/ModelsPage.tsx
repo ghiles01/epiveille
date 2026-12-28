@@ -1,53 +1,122 @@
-import { ApiStatus, DemoNotice } from '../../components/ApiStatus'
+import { useCallback, useEffect, useState } from 'react'
+import { api } from '../../api/client'
+import type { RegisteredModelVersion } from '../../api/types'
+import { ApiStatus } from '../../components/ApiStatus'
 import { DataTable } from '../../components/DataTable'
-import { PagePlaceholder } from '../../components/layout/PagePlaceholder'
-import { useApi } from '../../hooks/useApi'
+import { useAuth } from '../../auth/AuthContext'
+import { describeError } from '../../hooks/useApi'
 
 interface ModelSummary {
   name: string
   kind: string
-  championVersion: number
+  championVersion: number | null
   challengerVersion: number | null
   metric: string
-  championScore: number
+  championScore: number | null
   challengerScore: number | null
 }
 
 export function ModelsPage() {
-  const { data, error, loading } = useApi<ModelSummary[]>('/models')
+  const { user } = useAuth()
+  const [data, setData] = useState<ModelSummary[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [promoting, setPromoting] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
+  const [message, setMessage] = useState<string | null>(null)
+
+  const loadModels = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      setData(await api<ModelSummary[]>('/models'))
+    } catch (reason) {
+      setError(describeError(reason))
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    void loadModels()
+  }, [loadModels])
+
+  async function promote(model: ModelSummary) {
+    const version = model.challengerVersion
+    if (version === null) return
+    setPromoting(model.name)
+    setActionError(null)
+    setMessage(null)
+    try {
+      const promoted = await api<RegisteredModelVersion>(
+        `/models/${encodeURIComponent(model.name)}/promote?version=${version}`,
+        { method: 'POST' },
+      )
+      setMessage(`${promoted.name} v${promoted.version} est maintenant champion.`)
+      await loadModels()
+    } catch (reason) {
+      setActionError(describeError(reason))
+    } finally {
+      setPromoting(null)
+    }
+  }
+
   return (
-    <PagePlaceholder
-      title="Modèles"
-      description="Version en service (champion), nouvelle version candidate (challenger), mise en service et retour arrière."
-      lot="lot 3"
-      endpoints={[
-        'GET /api/models',
-        'POST /api/models/deploy',
-        'POST /api/models/{name}/promote (ADMIN)',
-        'POST /api/models/{name}/rollback (ADMIN)',
-      ]}
-      files={['ml-service/src/epiveille_ml/lifecycle/']}
-    >
+    <section className="page">
+      <header className="page-header">
+        <h1>Modèles</h1>
+      </header>
+      <p className="muted">Versions enregistrées dans MLflow : le champion est en service, le challenger est candidat.</p>
       <ApiStatus loading={loading} error={error} />
-      {data && (
-        <>
-          <DemoNotice />
-          <DataTable
-            rows={data}
-            rowKey={(m) => m.name}
-            columns={[
-              { header: 'Modèle', render: (m) => m.name },
-              { header: 'Type', render: (m) => m.kind },
-              { header: 'Champion', render: (m) => `v${m.championVersion} · ${m.metric} ${m.championScore}` },
-              {
-                header: 'Challenger',
-                render: (m) =>
-                  m.challengerVersion ? `v${m.challengerVersion} · ${m.metric} ${m.challengerScore}` : '—',
-              },
-            ]}
-          />
-        </>
+      {message && <p role="status">{message}</p>}
+      {actionError && (
+        <p className="api-error" role="alert">
+          {actionError}
+        </p>
       )}
-    </PagePlaceholder>
+      {data && (
+        <DataTable
+          rows={data}
+          rowKey={(model) => model.name}
+          columns={[
+            { header: 'Modèle', render: (model) => model.name },
+            { header: 'Type', render: (model) => model.kind },
+            {
+              header: 'Champion',
+              render: (model) =>
+                model.championVersion === null
+                  ? '—'
+                  : `v${model.championVersion} · ${model.metric} ${model.championScore ?? '—'}`,
+            },
+            {
+              header: 'Challenger',
+              render: (model) =>
+                model.challengerVersion === null
+                  ? '—'
+                  : `v${model.challengerVersion} · ${model.metric} ${model.challengerScore ?? '—'}`,
+            },
+            ...(user?.role === 'ADMIN'
+              ? [
+                  {
+                    header: 'Action',
+                    render: (model: ModelSummary) =>
+                      model.challengerVersion === null ? (
+                        '—'
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={promoting === model.name}
+                          onClick={() => void promote(model)}
+                        >
+                          {promoting === model.name ? 'Promotion…' : 'Promouvoir'}
+                        </button>
+                      ),
+                  },
+                ]
+              : []),
+          ]}
+        />
+      )}
+    </section>
   )
 }

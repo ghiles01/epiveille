@@ -916,6 +916,7 @@
           "modèles"
         ],
         "summary": "List Models",
+        "description": "Liste les modèles enregistrés et les versions champion/challenger.",
         "operationId": "list_models_models_get",
         "responses": {
           "200": {
@@ -942,6 +943,7 @@
           "modèles"
         ],
         "summary": "Promote",
+        "description": "Vérifie une version, la promeut en champion et renvoie ses détails.",
         "operationId": "promote_models__name__promote_post",
         "parameters": [
           {

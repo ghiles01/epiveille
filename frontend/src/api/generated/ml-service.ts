@@ -235,7 +235,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Models */
+        /**
+         * List Models
+         * @description Liste les modèles enregistrés et les versions champion/challenger.
+         */
         get: operations["list_models_models_get"];
         put?: never;
         post?: never;
@@ -254,7 +257,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Promote */
+        /**
+         * Promote
+         * @description Vérifie une version, la promeut en champion et renvoie ses détails.
+         */
         post: operations["promote_models__name__promote_post"];
         delete?: never;
         options?: never;

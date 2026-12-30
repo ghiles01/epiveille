@@ -10,6 +10,7 @@
   --dash-texte: #1d1d1f;
   --dash-doux: #6e6e73;
 
+  position: relative;
   max-width: 1080px;
   margin: 0 auto;
   color: var(--dash-texte);
@@ -39,7 +40,7 @@
   flex-direction: column;
   align-items: center;
   gap: 16px;
-  padding: 64px 0 0;
+  padding: 72px 0 40px;
   text-align: center;
 }
 
@@ -71,8 +72,7 @@
 .dash-figures {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  border-top: 1px solid var(--dash-ligne);
-  border-bottom: 1px solid var(--dash-ligne);
+  padding: 0;
 }
 
 .dash-figures > div {
@@ -106,12 +106,21 @@
 /* ---------- Sections ---------- */
 
 .dash-section {
-  padding-top: 72px;
+  margin-top: 32px;
+}
+
+/* Chaque bloc est posé sur le dessin, dans un cadre blanc. */
+.dash-panel {
+  padding: 32px;
+  border: 1px solid var(--dash-ligne);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(6px);
 }
 
 .dash-section h2 {
-  margin: 0 0 28px;
-  font-size: 36px;
+  margin: 0 0 24px;
+  font-size: 26px;
   line-height: 1.1;
   letter-spacing: -0.025em;
 }
@@ -315,7 +324,6 @@
   flex-direction: column;
   align-items: center;
   gap: 16px;
-  padding-bottom: 56px;
   text-align: center;
 }
 
@@ -347,12 +355,10 @@
 
 .dash-question form button {
   flex: none;
-  width: 44px;
-  height: 44px;
-  padding: 0;
+  min-height: 44px;
+  padding: 0 20px;
   border-radius: 999px;
   background: var(--dash-couleur);
-  font-size: 20px;
 }
 
 .dash-suggestions {
@@ -385,52 +391,34 @@
 
 .dash-source {
   margin: 0;
-  padding: 20px 0;
-  border-top: 1px solid var(--dash-ligne);
+  padding: 24px 0 8px;
   font-size: 12px;
   color: var(--dash-doux);
 }
 
-/* ---------- Dessin à la plume ---------- */
 
-.dash-illustration {
-  position: relative;
-  margin: 8px 0 0;
+/* ---------- Dessin de fond ---------- */
+
+/* Fixe : il reste en bas de l'écran pendant que la page défile par-dessus. */
+.dash-backdrop {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: -1;
+  height: min(50vh, 460px);
+  pointer-events: none;
+  opacity: 0.55;
+  -webkit-mask-image: linear-gradient(to top, #000 55%, transparent);
+  mask-image: linear-gradient(to top, #000 55%, transparent);
 }
 
-.dash-illustration-art {
+.dash-backdrop svg {
   display: block;
+  width: 100%;
+  height: 100%;
 }
 
-.dash-illustration-card {
-  position: absolute;
-  left: 3%;
-  top: 20%;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 14px 18px;
-  border: 1px solid var(--dash-ligne);
-  border-radius: 18px;
-  background: #fff;
-  box-shadow: 0 12px 32px rgba(29, 29, 31, 0.08);
-}
-
-.dash-illustration-card span {
-  font-size: 13px;
-  color: var(--dash-doux);
-}
-
-.dash-illustration-card strong {
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--dash-texte);
-}
-
-@media (max-width: 760px) {
-  .dash-illustration-card {
-    position: static;
-    margin-top: 12px;
+@media print {
+  .dash-backdrop {
+    display: none;
   }
 }

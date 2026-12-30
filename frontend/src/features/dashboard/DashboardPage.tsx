@@ -3,7 +3,7 @@ import type { CSSProperties, FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ApiStatus } from '../../components/ApiStatus'
 import { useApi } from '../../hooks/useApi'
-import { HeroIllustration } from './HeroIllustration'
+import { DashboardBackdrop } from './DashboardBackdrop'
 import './dashboard.css'
 
 interface Forecast {
@@ -69,13 +69,11 @@ export function DashboardPage() {
 
   return (
     <div className="dash">
+      <DashboardBackdrop />
       <ApiStatus loading={forecasts.loading} error={forecasts.error} />
       {region && (
         <>
           <Hero region={region} regions={regions} onChoose={setChosen} />
-          <HeroIllustration>
-            <ForecastCard region={region} />
-          </HeroIllustration>
           <KeyFigures region={region} />
           <Essentials regions={regions} alerts={alerts.data ?? []} region={region} />
           <WeeklyChart region={region} />
@@ -123,25 +121,10 @@ function Hero({
   )
 }
 
-/** La carte posée sur le dessin : la prévision à deux semaines de la région choisie. */
-function ForecastCard({ region }: { region: RegionSummary }) {
-  const ahead = region.later ?? region.next
-  if (!ahead) return null
-  return (
-    <div className="dash-illustration-card">
-      <span>{region.name} · dans 2 semaines</span>
-      <strong>
-        {round(ahead.lower)}–{round(ahead.upper)}
-      </strong>
-      <span>{phaseOf(region.phase).label}</span>
-    </div>
-  )
-}
-
 function KeyFigures({ region }: { region: RegionSummary }) {
   const { next, later } = region
   return (
-    <section className="dash-figures" aria-label="Chiffres clés">
+    <section className="dash-figures dash-panel" aria-label="Chiffres clés">
       {next && (
         <div>
           <strong>{round(next.value)}</strong>
@@ -172,7 +155,7 @@ function Essentials({ regions, alerts, region }: { regions: RegionSummary[]; ale
   const later = region.later ?? region.next
   return (
     <section className="dash-section">
-      <h2>L’essentiel.</h2>
+      <h2>Cette semaine en bref</h2>
       <div className="dash-cards">
         <div className="dash-card">
           <span className="dash-card-kicker">Situation</span>
@@ -205,10 +188,10 @@ function WeeklyChart({ region }: { region: RegionSummary }) {
   const last = DEMO_HISTORY.length - 1
 
   return (
-    <section className="dash-section">
+    <section className="dash-section dash-panel">
       <div className="dash-section-head">
-        <h2>Semaine après semaine.</h2>
-        <span className="dash-muted">Passages aux urgences pour grippe</span>
+        <h2>Évolution des passages aux urgences</h2>
+        <span className="dash-muted">Pour grippe, par semaine</span>
       </div>
       <div
         className="dash-chart"
@@ -253,8 +236,8 @@ function WeeklyChart({ region }: { region: RegionSummary }) {
 function RegionsTable({ regions }: { regions: RegionSummary[] }) {
   const sorted = [...regions].sort((a, b) => phaseOf(b.phase).rank - phaseOf(a.phase).rank)
   return (
-    <section className="dash-section">
-      <h2>Par région.</h2>
+    <section className="dash-section dash-panel">
+      <h2>Situation par région</h2>
       <div className="dash-table-wrap">
         <table className="dash-table">
           <thead>
@@ -300,7 +283,7 @@ function Question() {
   }
 
   return (
-    <section className="dash-section dash-question">
+    <section className="dash-section dash-panel dash-question">
       <h2>Une question ?</h2>
       <p className="dash-muted">Posez-la simplement. L’assistant répond avec les chiffres de la semaine.</p>
       <form onSubmit={ask}>
@@ -313,9 +296,7 @@ function Question() {
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
         />
-        <button type="submit" aria-label="Envoyer la question">
-          ↑
-        </button>
+        <button type="submit">Demander</button>
       </form>
       <div className="dash-suggestions">
         {SUGGESTIONS.map((s) => (

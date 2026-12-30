@@ -1,0 +1,241 @@
+/*
+ * Thème épuré pour toute l'interface : fond blanc, une seule couleur (le bleu médical),
+ * la police Inter partout, des bords fins au lieu des ombres.
+ * Ce fichier est chargé en dernier (main.tsx) : il remplace l'ancien style sans le supprimer.
+ * Pour revenir à l'ancien style, il suffit d'enlever son import dans main.tsx.
+ */
+
+:root {
+  font-size: 15px;
+  --principal: #1565c0;
+  --principal-fonce: #0d47a1;
+  --principal-clair: #eaf2fc;
+  --accent: #1565c0;
+  --encre: #1d1d1f;
+  --texte: #1d1d1f;
+  --texte-doux: #6e6e73;
+  --fond: #ffffff;
+  --surface: #ffffff;
+  --bord: #e1e9f4;
+  --ombre: none;
+  --rayon: 18px;
+  --titres: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+}
+
+button {
+  border-radius: 999px;
+  padding: 0.6rem 1.25rem;
+}
+
+input,
+select {
+  border-radius: 12px;
+  border-color: #d3e0f0;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline-color: rgba(21, 101, 192, 0.35);
+}
+
+code {
+  background: var(--principal-clair);
+}
+
+/* ---------- Fond et menu ---------- */
+
+.layout::before {
+  background: var(--fond);
+}
+
+.sidebar {
+  background: #fbfdfd;
+  backdrop-filter: none;
+  border-right: 1px solid var(--bord);
+}
+
+.nav-title {
+  color: var(--texte-doux);
+  letter-spacing: 0.06em;
+}
+
+.nav-link {
+  color: #3a3a3c;
+  border-radius: 10px;
+}
+
+.nav-link .icon {
+  color: #8e8e93;
+}
+
+.nav-link:hover {
+  background: var(--principal-clair);
+  color: var(--encre);
+}
+
+.nav-link.active {
+  color: var(--principal);
+  background: var(--principal-clair);
+  box-shadow: none;
+}
+
+.logo-light .logo-epi {
+  color: var(--encre);
+}
+
+.logo-light .logo-veille {
+  color: var(--principal);
+}
+
+/* ---------- Barre du haut ---------- */
+
+.topbar {
+  border-bottom: 1px solid var(--bord);
+  margin-bottom: 1.5rem;
+}
+
+.search {
+  background: var(--principal-clair);
+  box-shadow: none;
+  color: var(--texte-doux);
+}
+
+.search:focus-within {
+  box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.2);
+}
+
+.avatar {
+  background: var(--principal);
+  box-shadow: none;
+}
+
+/* ---------- Pages ---------- */
+
+.page-header h1 {
+  font-size: 2.4rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.page > .muted {
+  font-size: 1.05rem;
+}
+
+.page h2 {
+  margin-top: 2.25rem;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.page-todo {
+  background: #fbfdfd;
+  border: 1px dashed #cfddf0;
+}
+
+.badge {
+  background: var(--principal-clair);
+  color: var(--principal-fonce);
+}
+
+.badge-ok {
+  background: var(--principal-clair);
+  color: var(--principal-fonce);
+}
+
+.badge-todo {
+  background: #f2f2f4;
+  color: #3a3a3c;
+}
+
+.demo-notice {
+  background: #f7f7f8;
+  color: #3a3a3c;
+  border: 1px solid #e5e5ea;
+  border-radius: 12px;
+}
+
+.card {
+  border: 1px solid var(--bord);
+  box-shadow: none;
+}
+
+.tile:hover {
+  transform: none;
+  box-shadow: none;
+  background: var(--principal-clair);
+}
+
+.button {
+  border-radius: 999px;
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--principal);
+  color: #fff;
+}
+
+/* ---------- Tableaux ---------- */
+
+.table-wrap {
+  border: 1px solid var(--bord);
+  box-shadow: none;
+}
+
+.table thead th {
+  background: #fbfdfd;
+  color: var(--texte-doux);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.82rem;
+}
+
+.table tbody tr:hover {
+  background: var(--principal-clair);
+}
+
+.table tbody th {
+  color: var(--encre);
+  font-weight: 500;
+}
+
+/* ---------- Indicateurs ---------- */
+
+.metric {
+  background: var(--principal-clair);
+  border: none;
+  border-radius: 14px;
+}
+
+.metric-value {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Connexion ---------- */
+
+.login-hero {
+  background: var(--principal);
+}
+
+.login-hero li::before {
+  background: #ffffff;
+}
+
+.login-card h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--encre);
+}
+
+.login-card button {
+  border-radius: 999px;
+}

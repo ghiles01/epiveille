@@ -1,5 +1,5 @@
 /*
- * Thème épuré pour toute l'interface : fond blanc, une seule couleur (le bleu-vert santé),
+ * Thème épuré pour toute l'interface : fond blanc, une seule couleur (le bleu médical),
  * la police Inter partout, des bords fins au lieu des ombres.
  * Ce fichier est chargé en dernier (main.tsx) : il remplace l'ancien style sans le supprimer.
  * Pour revenir à l'ancien style, il suffit d'enlever son import dans main.tsx.
@@ -7,16 +7,16 @@
 
 :root {
   font-size: 15px;
-  --principal: #0a7c86;
-  --principal-fonce: #08636b;
-  --principal-clair: #e8f5f4;
-  --accent: #0a7c86;
+  --principal: #1565c0;
+  --principal-fonce: #0d47a1;
+  --principal-clair: #eaf2fc;
+  --accent: #1565c0;
   --encre: #1d1d1f;
   --texte: #1d1d1f;
   --texte-doux: #6e6e73;
   --fond: #ffffff;
   --surface: #ffffff;
-  --bord: #e3ecec;
+  --bord: #e1e9f4;
   --ombre: none;
   --rayon: 18px;
   --titres: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -36,14 +36,14 @@ button {
 input,
 select {
   border-radius: 12px;
-  border-color: #d5e3e3;
+  border-color: #d3e0f0;
 }
 
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 a:focus-visible {
-  outline-color: rgba(10, 124, 134, 0.35);
+  outline-color: rgba(21, 101, 192, 0.35);
 }
 
 code {
@@ -109,7 +109,7 @@ code {
 }
 
 .search:focus-within {
-  box-shadow: 0 0 0 3px rgba(10, 124, 134, 0.2);
+  box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.2);
 }
 
 .avatar {
@@ -137,7 +137,7 @@ code {
 
 .page-todo {
   background: #fbfdfd;
-  border: 1px dashed #cfe0e0;
+  border: 1px dashed #cfddf0;
 }
 
 .badge {

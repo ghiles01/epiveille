@@ -3,6 +3,7 @@ import type { CSSProperties, FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ApiStatus } from '../../components/ApiStatus'
 import { useApi } from '../../hooks/useApi'
+import { HeroIllustration } from './HeroIllustration'
 import './dashboard.css'
 
 interface Forecast {
@@ -72,6 +73,9 @@ export function DashboardPage() {
       {region && (
         <>
           <Hero region={region} regions={regions} onChoose={setChosen} />
+          <HeroIllustration>
+            <ForecastCard region={region} />
+          </HeroIllustration>
           <KeyFigures region={region} />
           <Essentials regions={regions} alerts={alerts.data ?? []} region={region} />
           <WeeklyChart region={region} />
@@ -116,6 +120,21 @@ function Hero({
       )}
       {region.next && <p className="dash-small">Prévision pour la semaine {shortWeek(region.next.week)}</p>}
     </section>
+  )
+}
+
+/** La carte posée sur le dessin : la prévision à deux semaines de la région choisie. */
+function ForecastCard({ region }: { region: RegionSummary }) {
+  const ahead = region.later ?? region.next
+  if (!ahead) return null
+  return (
+    <div className="dash-illustration-card">
+      <span>{region.name} · dans 2 semaines</span>
+      <strong>
+        {round(ahead.lower)}–{round(ahead.upper)}
+      </strong>
+      <span>{phaseOf(region.phase).label}</span>
+    </div>
   )
 }
 

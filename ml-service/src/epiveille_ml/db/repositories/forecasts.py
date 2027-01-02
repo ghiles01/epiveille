@@ -43,23 +43,36 @@ def save_forecasts(session: Session, forecasts: pd.DataFrame, as_of: date, model
 
 
 def latest_forecasts(
-    session: Session, model_key: str, region_code: str | None = None
+    session: Session,
+    model_key: str,
+    region_code: str | None = None,
+    *,
+    as_of: date | None = None,
+    age_group: str | None = None,
+    horizon: int | None = None,
 ) -> pd.DataFrame:
     """Les prévisions faites depuis la dernière semaine connue, pour un modèle.
 
-    Avec region_code : seulement cette région. Tableau vide si rien n'a encore été prévu.
+    as_of : seulement les prévisions déjà faites à cette date (pas de fuite du futur).
+    region_code, age_group, horizon : filtres facultatifs.
+    Tableau vide si rien n'a encore été prévu.
     """
     import pandas as pd
 
-    last_week = session.scalar(
-        select(func.max(Forecast.week)).where(Forecast.model_key == model_key)
-    )
+    known = [Forecast.model_key == model_key]
+    if as_of is not None:
+        known.append(Forecast.as_of <= as_of)
+    last_week = session.scalar(select(func.max(Forecast.week)).where(*known))
     if last_week is None:
         return pd.DataFrame(columns=COLUMNS)
     query = select(*(getattr(Forecast, name) for name in COLUMNS)).where(
-        Forecast.model_key == model_key, Forecast.week == last_week
+        *known, Forecast.week == last_week
     )
     if region_code is not None:
         query = query.where(Forecast.region_code == region_code)
+    if age_group is not None:
+        query = query.where(Forecast.age_group == age_group)
+    if horizon is not None:
+        query = query.where(Forecast.horizon == horizon)
     query = query.order_by(Forecast.region_code, Forecast.age_group, Forecast.horizon)
     return pd.DataFrame(session.execute(query).all(), columns=COLUMNS)

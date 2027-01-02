@@ -90,6 +90,43 @@ def load_known_observations(
     return pd.concat(tables, ignore_index=True)
 
 
+def known_series(
+    session: Session,
+    source: str,
+    as_of: date,
+    *,
+    indicator: str,
+    region_code: str,
+    age_group: str = "tous",
+    weeks: int = 20,
+) -> pd.DataFrame:
+    """Les dernières semaines d'un indicateur pour une région (colonnes week et value).
+
+    Lit le dernier instantané de la source connu à as_of. Semaines triées de la plus ancienne
+    à la plus récente ; tableau vide si la source n'a jamais été collectée à cette date.
+    """
+    import pandas as pd
+
+    columns = ["week", "value"]
+    snapshot = latest_snapshot(session, source, as_of=as_of)
+    if snapshot is None:
+        return pd.DataFrame(columns=columns)
+    query = (
+        select(Observation.week, Observation.value)
+        .where(
+            Observation.snapshot_id == snapshot.id,
+            Observation.indicator == indicator,
+            Observation.region_code == region_code,
+            Observation.age_group == age_group,
+            Observation.value.is_not(None),
+        )
+        .order_by(Observation.week.desc())
+        .limit(weeks)
+    )
+    table = pd.DataFrame(session.execute(query).all(), columns=columns)
+    return table.iloc[::-1].reset_index(drop=True)
+
+
 def raw_file(snapshot: Snapshot) -> bytes:
     """Le fichier brut d'un instantané, décompressé."""
     return gzip.decompress(snapshot.raw_gzip)

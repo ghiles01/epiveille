@@ -1,22 +1,11 @@
 import { useState } from 'react'
 import type { CSSProperties, FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
+import type { Forecast, ObservedWeek } from '../../api/types'
 import { ApiStatus } from '../../components/ApiStatus'
 import { useApi } from '../../hooks/useApi'
 import { HeroIllustration } from './HeroIllustration'
 import './dashboard.css'
-
-interface Forecast {
-  regionCode: string
-  regionName: string
-  week: string
-  horizonWeeks: number
-  value: number
-  lower: number
-  upper: number
-  phase: string
-  modelVersion: string
-}
 
 interface Alert {
   id: number
@@ -42,6 +31,10 @@ const PHASES: Record<string, { label: string; headline: string; rank: number }> 
   epidemic: { label: 'Épidémie', headline: 'L’épidémie est installée.', rank: 3 },
   falling: { label: 'En baisse', headline: 'La grippe recule.', rank: 1 },
   calm: { label: 'Calme', headline: 'La situation est calme.', rank: 0 },
+  // Tant que l'API ne donne pas de phase : la tendance entre les deux semaines prévues.
+  up: { label: 'Hausse prévue', headline: 'Une hausse est prévue.', rank: 3 },
+  stable: { label: 'Stable', headline: 'Le niveau devrait rester stable.', rank: 2 },
+  down: { label: 'Baisse prévue', headline: 'Une baisse est prévue.', rank: 1 },
 }
 
 const DECISIONS: Record<Alert['decision'], string> = {
@@ -51,11 +44,8 @@ const DECISIONS: Record<Alert['decision'], string> = {
   CORRECTED: 'Corrigée par un expert',
 }
 
-/**
- * Historique de démonstration : il n'y a pas encore de route pour les semaines passées.
- * À remplacer par l'appel à l'API dès qu'elle existe.
- */
-const DEMO_HISTORY = [48, 61, 79, 104, 142, 188, 233, 264]
+/** Semaines observées affichées avant la prévision. */
+const HISTORY_WEEKS = 8
 
 const SUGGESTIONS = ['Quand le pic est-il prévu ?', 'Quelles régions surveiller ?', 'Expliquer la prévision']
 
@@ -145,7 +135,7 @@ function KeyFigures({ region }: { region: RegionSummary }) {
       {next && (
         <div>
           <strong>{round(next.value)}</strong>
-          <span>passages aux urgences prévus dans 1 semaine</span>
+          <span>passages pour grippe sur 100 000 aux urgences, dans 1 semaine</span>
         </div>
       )}
       {next && later && (
@@ -199,10 +189,12 @@ function Essentials({ regions, alerts, region }: { regions: RegionSummary[]; ale
 }
 
 function WeeklyChart({ region }: { region: RegionSummary }) {
+  const { data, error } = useApi<ObservedWeek[]>(`/forecasts/history?region=${region.code}&weeks=${HISTORY_WEEKS}`)
+  const history = data ?? []
   const forecastBars = [region.next, region.later].filter((f): f is Forecast => f !== undefined)
-  const max = Math.max(...DEMO_HISTORY, ...forecastBars.map((f) => f.upper), 1)
+  const max = Math.max(...history.map((h) => h.value), ...forecastBars.map((f) => f.upper), 1)
   const height = (value: number) => `${Math.round((value / max) * 100)}%`
-  const last = DEMO_HISTORY.length - 1
+  const last = history.length - 1
 
   return (
     <section className="dash-section">
@@ -210,16 +202,17 @@ function WeeklyChart({ region }: { region: RegionSummary }) {
         <h2>Semaine après semaine.</h2>
         <span className="dash-muted">Passages aux urgences pour grippe</span>
       </div>
+      <ApiStatus loading={false} error={error} />
       <div
         className="dash-chart"
         role="img"
-        aria-label={`Évolution sur ${DEMO_HISTORY.length} semaines, puis prévision sur ${forecastBars.length} semaines`}
+        aria-label={`Évolution sur ${history.length} semaines, puis prévision sur ${forecastBars.length} semaines`}
       >
-        {DEMO_HISTORY.map((value, i) => (
-          <div key={`h${i}`} className="dash-col">
-            <span className={i === last ? 'dash-value dash-now' : 'dash-value'}>{value}</span>
+        {history.map(({ week, value }, i) => (
+          <div key={week} className="dash-col">
+            <span className={i === last ? 'dash-value dash-now' : 'dash-value'}>{round(value)}</span>
             <div className={i === last ? 'dash-bar dash-bar-now' : 'dash-bar'} style={{ height: height(value) }} />
-            <span className="dash-week">{i === last ? 'Cette sem.' : `S-${last - i}`}</span>
+            <span className="dash-week">{shortWeek(week)}</span>
           </div>
         ))}
         {forecastBars.map((f) => (
@@ -235,11 +228,11 @@ function WeeklyChart({ region }: { region: RegionSummary }) {
       <div className="dash-legend">
         <span>
           <i className="dash-key dash-key-now" />
-          Cette semaine
+          Dernière semaine connue
         </span>
         <span>
           <i className="dash-key" />
-          Semaines passées (démonstration)
+          Semaines passées
         </span>
         <span>
           <i className="dash-key dash-key-forecast" />
@@ -332,25 +325,39 @@ function Question() {
 function summarize(forecasts: Forecast[]): RegionSummary[] {
   const byRegion = new Map<string, RegionSummary>()
   for (const f of forecasts) {
-    const r = byRegion.get(f.regionCode) ?? { code: f.regionCode, name: f.regionName, phase: f.phase, next: undefined, later: undefined }
+    const r = byRegion.get(f.regionCode) ?? { code: f.regionCode, name: f.regionName, phase: f.phase ?? 'stable', next: undefined, later: undefined }
     if (f.horizonWeeks === 1) r.next = f
     if (f.horizonWeeks === 2) {
       r.later = f
-      r.phase = f.phase
+      r.phase = f.phase ?? r.phase
     }
     byRegion.set(f.regionCode, r)
   }
-  return [...byRegion.values()].sort((a, b) => phaseOf(b.phase).rank - phaseOf(a.phase).rank)
+  for (const r of byRegion.values()) {
+    if (r.next && r.later && !r.later.phase) r.phase = trend(r.next.value, r.later.value)
+  }
+  return [...byRegion.values()].sort(
+    (a, b) => phaseOf(b.phase).rank - phaseOf(a.phase).rank || (b.next?.value ?? 0) - (a.next?.value ?? 0),
+  )
 }
 
 function phaseOf(phase: string) {
   return PHASES[phase] ?? { label: phase, headline: 'La situation de la semaine.', rank: 2 }
 }
 
+/** Plus de 5 % d'écart entre les deux semaines prévues : hausse ou baisse. */
+function trend(now: number, later: number): 'up' | 'down' | 'stable' {
+  if (later > now * 1.05) return 'up'
+  return later < now * 0.95 ? 'down' : 'stable'
+}
+
 function trendSentence(now: number, later: number): string {
-  if (later > now * 1.05) return 'La hausse devrait continuer la semaine suivante.'
-  if (later < now * 0.95) return 'La baisse devrait continuer la semaine suivante.'
-  return 'Le niveau devrait rester stable la semaine suivante.'
+  const sentences = {
+    up: 'Le niveau devrait monter entre la première et la deuxième semaine prévues.',
+    down: 'Le niveau devrait baisser entre la première et la deuxième semaine prévues.',
+    stable: 'Le niveau devrait peu bouger entre la première et la deuxième semaine prévues.',
+  }
+  return sentences[trend(now, later)]
 }
 
 function percent(from: number, to: number): string {

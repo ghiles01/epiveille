@@ -176,6 +176,25 @@ public class MlServiceClient {
             .body(ExplainResult.class));
     }
 
+    /** Les dernières prévisions, éventuellement pour une région ou un horizon (1 ou 2). */
+    public List<Forecast> forecasts(String region, Integer horizon) {
+        return call(() -> restClient.get()
+            .uri(uri -> uri.path("/forecasts")
+                .queryParamIfPresent("region", Optional.ofNullable(region))
+                .queryParamIfPresent("horizon", Optional.ofNullable(horizon))
+                .build())
+            .retrieve()
+            .body(new ParameterizedTypeReference<List<Forecast>>() {}));
+    }
+
+    /** Les dernières semaines observées d'une région, de la plus ancienne à la plus récente. */
+    public List<ObservedWeek> forecastHistory(String region, int weeks) {
+        return call(() -> restClient.get()
+            .uri("/forecasts/history?region={region}&weeks={weeks}", region, weeks)
+            .retrieve()
+            .body(new ParameterizedTypeReference<List<ObservedWeek>>() {}));
+    }
+
     /** Exécute un appel et traduit ses erreurs en réponses HTTP pour l'interface. */
     private <T> T call(Supplier<T> request) {
         try {

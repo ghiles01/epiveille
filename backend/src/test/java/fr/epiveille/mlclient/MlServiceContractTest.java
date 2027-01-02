@@ -77,7 +77,9 @@ class MlServiceContractTest {
             Arguments.of(TrainingResult.class, "TrainingResult"),
             Arguments.of(TrainingResult.FeatureImportance.class, "FeatureImportanceOut"),
             Arguments.of(ExplainRequest.class, "ExplainRequest"),
-            Arguments.of(ExplainResult.class, "ExplainResult"));
+            Arguments.of(ExplainResult.class, "ExplainResult"),
+            Arguments.of(Forecast.class, "ForecastOut"),
+            Arguments.of(ObservedWeek.class, "ObservedWeekOut"));
     }
 
     @ParameterizedTest(name = "{0} = {1}")

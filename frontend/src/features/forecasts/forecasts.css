@@ -1,0 +1,128 @@
+/* Page « Prévisions » : la courbe d'une région. Les couleurs viennent du thème. */
+
+.forecast-chart {
+  margin: 1.5rem 0 0;
+}
+
+.forecast-chart figcaption {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0.75rem;
+  font: 600 1.15rem var(--titres);
+  color: var(--encre);
+}
+
+.forecast-chart figcaption .muted {
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+/* Sur mobile, la courbe défile au lieu de devenir illisible. */
+.forecast-scroll {
+  overflow-x: auto;
+}
+
+.forecast-plot {
+  position: relative;
+  min-width: 560px;
+}
+
+.forecast-plot svg {
+  display: block;
+  width: 100%;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.forecast-axis text {
+  fill: var(--texte-doux);
+}
+
+.forecast-axis line {
+  stroke: var(--bord);
+}
+
+.forecast-crosshair {
+  stroke: var(--texte-doux);
+}
+
+.forecast-observed,
+.forecast-predicted {
+  fill: none;
+  stroke: var(--principal);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.forecast-predicted {
+  stroke-dasharray: 6 4;
+}
+
+.forecast-band {
+  fill: var(--principal);
+  opacity: 0.16;
+}
+
+.forecast-dot {
+  fill: var(--surface);
+  stroke: var(--principal);
+  stroke-width: 2;
+}
+
+.forecast-dot-observed {
+  fill: var(--principal);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.forecast-tooltip {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--bord);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--texte-doux);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.forecast-tooltip strong {
+  color: var(--encre);
+  font-size: 1.15rem;
+}
+
+.forecast-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--texte-doux);
+  font-size: 0.9rem;
+}
+
+.forecast-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.forecast-key {
+  width: 22px;
+  border-top: 2px solid var(--principal);
+}
+
+.forecast-key-predicted {
+  border-top-style: dashed;
+}
+
+.forecast-key-band {
+  height: 12px;
+  border: 0;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--principal) 16%, transparent);
+}

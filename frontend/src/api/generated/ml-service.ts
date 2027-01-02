@@ -218,8 +218,36 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Latest */
+        /**
+         * Latest
+         * @description Les dernières prévisions du modèle en service, connues à asOf (par défaut aujourd'hui).
+         *
+         *     region : code INSEE, toutes les régions par défaut. horizon : 1 ou 2 semaines, les deux par
+         *     défaut. Liste vide si le cycle hebdomadaire n'a encore rien prévu.
+         */
         get: operations["latest_forecasts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/forecasts/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * History
+         * @description Les dernières semaines observées d'une région, de la plus ancienne à la plus récente.
+         *
+         *     Même indicateur que la prévision, tel qu'il était connu à asOf (par défaut aujourd'hui).
+         */
+        get: operations["history_forecasts_history_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -677,6 +705,32 @@ export interface components {
             filters: (components["schemas"]["RangeFilter"] | components["schemas"]["SelectionFilter"] | components["schemas"]["ValueFilter"] | components["schemas"]["ContainsFilter"])[];
         };
         /**
+         * ForecastOut
+         * @description Une prévision : une région, une semaine prévue, un intervalle à 80 %.
+         */
+        ForecastOut: {
+            /** Regioncode */
+            regionCode: string;
+            /** Regionname */
+            regionName: string;
+            /** Originweek */
+            originWeek: string;
+            /** Week */
+            week: string;
+            /** Horizonweeks */
+            horizonWeeks: number;
+            /** Value */
+            value: number;
+            /** Lower */
+            lower: number;
+            /** Upper */
+            upper: number;
+            /** Phase */
+            phase: ("calm" | "rising" | "peak" | "falling") | null;
+            /** Modelversion */
+            modelVersion: string;
+        };
+        /**
          * FrequencyOut
          * @description Effectif et pourcentage parmi les observations renseignées.
          */
@@ -766,6 +820,18 @@ export interface components {
             max: number | null;
             /** Std */
             std: number | null;
+        };
+        /**
+         * ObservedWeekOut
+         * @description La valeur observée d'une semaine, pour tracer la courbe avant la prévision.
+         */
+        ObservedWeekOut: {
+            /** Regioncode */
+            regionCode: string;
+            /** Week */
+            week: string;
+            /** Value */
+            value: number;
         };
         /** ParamOut */
         ParamOut: {
@@ -1617,6 +1683,8 @@ export interface operations {
         parameters: {
             query?: {
                 region?: string | null;
+                horizon?: number | null;
+                asOf?: string | null;
             };
             header?: never;
             path?: never;
@@ -1630,9 +1698,40 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    }[];
+                    "application/json": components["schemas"]["ForecastOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    history_forecasts_history_get: {
+        parameters: {
+            query: {
+                region: string;
+                weeks?: number;
+                asOf?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObservedWeekOut"][];
                 };
             };
             /** @description Validation Error */

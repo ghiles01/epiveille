@@ -862,6 +862,7 @@
           "prévisions"
         ],
         "summary": "Latest",
+        "description": "Les dernières prévisions du modèle en service, connues à asOf (par défaut aujourd'hui).\n\nregion : code INSEE, toutes les régions par défaut. horizon : 1 ou 2 semaines, les deux par\ndéfaut. Liste vide si le cycle hebdomadaire n'a encore rien prévu.",
         "operationId": "latest_forecasts_get",
         "parameters": [
           {
@@ -879,6 +880,41 @@
               ],
               "title": "Region"
             }
+          },
+          {
+            "name": "horizon",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 2,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Horizon"
+            }
+          },
+          {
+            "name": "asOf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Asof"
+            }
           }
         ],
         "responses": {
@@ -889,10 +925,85 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object",
-                    "additionalProperties": true
+                    "$ref": "#/components/schemas/ForecastOut"
                   },
                   "title": "Response Latest Forecasts Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/forecasts/history": {
+      "get": {
+        "tags": [
+          "prévisions"
+        ],
+        "summary": "History",
+        "description": "Les dernières semaines observées d'une région, de la plus ancienne à la plus récente.\n\nMême indicateur que la prévision, tel qu'il était connu à asOf (par défaut aujourd'hui).",
+        "operationId": "history_forecasts_history_get",
+        "parameters": [
+          {
+            "name": "region",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Region"
+            }
+          },
+          {
+            "name": "weeks",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 260,
+              "minimum": 1,
+              "default": 20,
+              "title": "Weeks"
+            }
+          },
+          {
+            "name": "asOf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Asof"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ObservedWeekOut"
+                  },
+                  "title": "Response History Forecasts History Get"
                 }
               }
             }
@@ -2000,6 +2111,78 @@
         "title": "FilterRequest",
         "description": "Critères cumulés sur la version demandée. Une liste vide conserve toutes les lignes."
       },
+      "ForecastOut": {
+        "properties": {
+          "regionCode": {
+            "type": "string",
+            "title": "Regioncode"
+          },
+          "regionName": {
+            "type": "string",
+            "title": "Regionname"
+          },
+          "originWeek": {
+            "type": "string",
+            "title": "Originweek"
+          },
+          "week": {
+            "type": "string",
+            "title": "Week"
+          },
+          "horizonWeeks": {
+            "type": "integer",
+            "title": "Horizonweeks"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "lower": {
+            "type": "number",
+            "title": "Lower"
+          },
+          "upper": {
+            "type": "number",
+            "title": "Upper"
+          },
+          "phase": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "calm",
+                  "rising",
+                  "peak",
+                  "falling"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phase"
+          },
+          "modelVersion": {
+            "type": "string",
+            "title": "Modelversion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "regionCode",
+          "regionName",
+          "originWeek",
+          "week",
+          "horizonWeeks",
+          "value",
+          "lower",
+          "upper",
+          "phase",
+          "modelVersion"
+        ],
+        "title": "ForecastOut",
+        "description": "Une prévision : une région, une semaine prévue, un intervalle à 80 %."
+      },
       "FrequencyOut": {
         "properties": {
           "value": {
@@ -2260,6 +2443,30 @@
         ],
         "title": "NumericStatisticsOut",
         "description": "Statistiques numériques, avec null pour les mesures indéfinies."
+      },
+      "ObservedWeekOut": {
+        "properties": {
+          "regionCode": {
+            "type": "string",
+            "title": "Regioncode"
+          },
+          "week": {
+            "type": "string",
+            "title": "Week"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "regionCode",
+          "week",
+          "value"
+        ],
+        "title": "ObservedWeekOut",
+        "description": "La valeur observée d'une semaine, pour tracer la courbe avant la prévision."
       },
       "ParamOut": {
         "properties": {

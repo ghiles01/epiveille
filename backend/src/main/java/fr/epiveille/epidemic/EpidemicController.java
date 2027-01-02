@@ -1,6 +1,9 @@
 package fr.epiveille.epidemic;
 
 import fr.epiveille.common.Todo;
+import fr.epiveille.mlclient.Forecast;
+import fr.epiveille.mlclient.MlServiceClient;
+import fr.epiveille.mlclient.ObservedWeek;
 import java.util.List;
 import java.util.Map;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -14,16 +17,17 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Résultats calculés chaque semaine sur l'épidémie : prévisions (lot 3), groupes, règles et
- * anomalies (lot 4). Pour l'instant : données fictives, pour que l'interface avance.
+ * Résultats calculés chaque semaine sur l'épidémie. Les prévisions viennent de ml-service (T3).
+ * Groupes, règles et anomalies (lot 4) : données fictives, pour que l'interface avance.
  */
 @RestController
 @RequestMapping("/api")
 public class EpidemicController {
 
-    public record Forecast(
-        String regionCode, String regionName, String week, int horizonWeeks,
-        double value, double lower, double upper, String phase, String modelVersion) {
+    private final MlServiceClient ml;
+
+    public EpidemicController(MlServiceClient ml) {
+        this.ml = ml;
     }
 
     public record Cluster(long id, String kind, String name, List<String> members) {
@@ -43,14 +47,19 @@ public class EpidemicController {
     public record Anomaly(String regionCode, String week, double score, List<String> indicators) {
     }
 
+    /** Les dernières prévisions calculées par ml-service. */
     @GetMapping("/forecasts")
-    public List<Forecast> forecasts(@RequestParam(required = false) String region) {
-        List<Forecast> all = List.of(
-            new Forecast("84", "Auvergne-Rhône-Alpes", "2026-S46", 1, 182.0, 150.0, 221.0, "rising", "v3"),
-            new Forecast("84", "Auvergne-Rhône-Alpes", "2026-S47", 2, 240.0, 185.0, 310.0, "rising", "v3"),
-            new Forecast("11", "Île-de-France", "2026-S46", 1, 120.0, 98.0, 147.0, "calm", "v3"),
-            new Forecast("11", "Île-de-France", "2026-S47", 2, 151.0, 112.0, 199.0, "rising", "v3"));
-        return region == null ? all : all.stream().filter(f -> f.regionCode().equals(region)).toList();
+    public List<Forecast> forecasts(
+            @RequestParam(required = false) String region,
+            @RequestParam(required = false) Integer horizon) {
+        return ml.forecasts(region, horizon);
+    }
+
+    /** Les semaines observées qui précèdent la prévision. */
+    @GetMapping("/forecasts/history")
+    public List<ObservedWeek> forecastHistory(
+            @RequestParam String region, @RequestParam(defaultValue = "20") int weeks) {
+        return ml.forecastHistory(region, weeks);
     }
 
     @GetMapping("/clusters")

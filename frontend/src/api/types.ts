@@ -51,6 +51,10 @@ export type FeatureImportance = MlSchemas['FeatureImportanceOut']
 export type ExplainRequest = MlSchemas['ExplainRequest']
 export type ExplainResult = MlSchemas['ExplainResult']
 
+/** Prévisions à 1 et 2 semaines, et semaines observées qui les précèdent (T3). */
+export type Forecast = MlSchemas['ForecastOut']
+export type ObservedWeek = MlSchemas['ObservedWeekOut']
+
 export type SupervisedTask = TrainingRequest['family']
 
 /** Valeur d'un réglage envoyée au serveur (null : valeur par défaut). */
